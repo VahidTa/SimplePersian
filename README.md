@@ -11,7 +11,7 @@
 <p align="center">
   <a href="README.fa.md"><img src="https://img.shields.io/badge/README-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-teal?style=flat" alt="Persian README"></a>
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/SKILL.md-open_standard-blue?style=flat" alt="Agent Skills"></a>
-  <a href="skills/simple-persian/SKILL.md"><img src="https://img.shields.io/badge/version-1.0.0-blue?style=flat" alt="version 1.0.0"></a>
+  <a href="skills/simple-persian/SKILL.md"><img src="https://img.shields.io/badge/version-1.0.1-blue?style=flat" alt="version 1.0.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-lightgrey?style=flat" alt="Apache-2.0"></a>
 </p>
 
@@ -100,17 +100,17 @@ The document: Persian docs, READMEs, runbooks, error messages, release notes:
 | Max 20 words per instruction (`ـید`), 25 per description | Run-on translated sentences |
 | Condition before command, separated with `،` | Trailing `... اگر خطا داد` that readers notice too late |
 | Active voice, simple tenses (no `توسط` passive, no `گردید`) | Hidden actors and bureaucratic passives |
-| No hedging (`ممکن است`, `شاید`, `بهتر است`, `توصیه می‌شود`, `لازم است`) | Ambiguous requirements; keep `باید` and `می‌توانید` |
+| No hedging (`ممکن است`, `شاید`, `بهتر است`, `توصیه می‌شود`, `لازم است`) | Ambiguous requirements. Keep `باید` and `می‌توانید` |
 | Standard orthography (`ی`, `ک`, `،`, `؟`, ZWNJ like `می‌شود`, `فایل‌ها`) | Arabic `ي`/`ك`, Latin `,`/`?`, broken `می شود` |
 | No colloquialisms, bureaucratic verbs (`می‌باشد`, `نمایید`), or Finglish (`چک کنید`, `کانفیگ`) | Spoken/office clutter and lazy Finglish verbs |
-| One word = one meaning across the whole document; max 3-noun ezafe chains | `پیکربندی`/`تنظیمات`/`کانفیگ` rotation and dense noun chains |
-| State the fact, not its importance; no bold lead-ins or em-dashes | `به‌طور یکپارچه`, `شایان ذکر است`, `قدرتمند`, `نه تنها X، بلکه Y` |
+| One word = one meaning across the whole document, and max 3-noun ezafe chains | `پیکربندی`/`تنظیمات`/`کانفیگ` rotation and dense noun chains |
+| State the fact, not its importance. No bold lead-ins or em-dashes | `به‌طور یکپارچه`, `شایان ذکر است`, `قدرتمند`, `نه تنها X، بلکه Y` |
 
 Two modes. Plain, the default, enforces all of the rules above. Strict adds the controlled Persian verb and connector discipline from [`strict-vocabulary.md`](skills/simple-persian/references/strict-vocabulary.md) when you ask for strict mode, controlled Persian, STE, ASD-STE100, or compliance. The chat reply stays Plain in every mode.
 
 ## Linter and evaluations
 
-`evals/sp_lint.py` is a zero-dependency Python linter that checks Persian documents and chat replies for mechanical violations (sentence length, colloquialisms, bureaucratic verbs, banned modals, Finglish, semicolons, em-dashes, bad abbreviations, Persian orthography, slop phrases from `evals/slop.tsv`, trailing conditions, and synonym rotation).
+`evals/sp_lint.py` is a zero-dependency Python linter for Persian documents and chat replies. It checks sentence length, colloquialisms, bureaucratic verbs, banned modals, Finglish, semicolons, em-dashes, bad abbreviations, Persian orthography, slop phrases from `evals/slop.tsv`, trailing conditions, and synonym rotation.
 
 ```bash
 python3 evals/sp_lint.py --self-test
@@ -122,6 +122,7 @@ Benchmark runners and pressure tests live in `evals/`:
 
 - [`evals/run_bench.py`](evals/run_bench.py): runs the 8 Persian writing tasks in [`evals/scenarios.json`](evals/scenarios.json) via headless `claude -p`.
 - [`evals/run_reply_bench.py`](evals/run_reply_bench.py): runs the 8 Persian reply scenarios in [`evals/reply_scenarios.json`](evals/reply_scenarios.json).
+- [`evals/score_text_dir.py`](evals/score_text_dir.py): scores raw `.txt` evaluation folders against [`evals/scenarios.json`](evals/scenarios.json).
 - [`evals/pressure-tests.md`](evals/pressure-tests.md): manual prompt pressure tests and pass checklists.
 
 ## FAQ
@@ -130,7 +131,7 @@ Does this make text ASD-STE100 certified? No. ASD-STE100 covers English only, an
 
 Will Persian docs sound too stiff or robotic? They sound clear, direct, and unambiguous. Keep literary voice and persuasion for blogs and marketing pages.
 
-Why not just prompt "write simply in Persian"? "Simply" is vague; agents still emit bureaucratic verbs, colloquialisms, Arabic `ي`/`ك`, and 40-word sentences. Concrete rules and mechanical self-checks give agents an explicit spec.
+Why not just prompt "write simply in Persian"? "Simply" is vague. Agents still emit bureaucratic verbs, colloquialisms, Arabic `ي`/`ك`, and 40-word sentences. Concrete rules and mechanical self-checks give agents an explicit spec.
 
 ## Contributing
 

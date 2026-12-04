@@ -118,6 +118,7 @@ def slop_pattern():
             term = line.split("\t")[0].strip()
             if term and term not in terms:
                 terms.append(term)
+    terms.sort(key=len, reverse=True)
     alts = "|".join(_term_to_regex(t) for t in terms)
     return re.compile(WB_L + "(?:" + alts + ")" + WB_R)
 
@@ -161,12 +162,13 @@ def normalize_persian(text):
 
 
 def strip_code(text):
-    """Strip code blocks, inline code, headings, URLs, and table formatting while preserving line count."""
+    """Strip frontmatter, code blocks, inline code, headings, URLs, and table formatting while preserving line count."""
     text = text.replace("\r\n", "\n")
+    text = re.sub(r"\A---\n[\s\S]*?\n---(?:\n|$)", lambda m: "\n" * m.group(0).count("\n"), text)
     text = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
     text = re.sub(r"`[^`\n]+`", " CODESPAN ", text)
     text = re.sub(r"^#+\s.*$", " ", text, flags=re.M)
-    text = re.sub(r"https?://\S+", " URL ", text)
+    text = re.sub(r"https?://[^\s)\]>]+", " URL ", text)
     text = re.sub(r"^\s*\|[\s:|-]+\|\s*$", " ", text, flags=re.M)
     text = re.sub(
         r"^\s*\|(.*)\|\s*$",
@@ -191,7 +193,7 @@ def sentences(text):
         text,
         flags=re.M,
     )
-    parts = re.split(r"(?<=[.!؟?:])\s+", text)
+    parts = re.split(r"(?<=[.!؟?:])\s+|(?<=:\*\*)\s+", text)
     return [p.strip() for p in parts if len(p.strip().split()) >= 2]
 
 
@@ -215,6 +217,8 @@ def _analyze(text, text_type):
 
     def locate(sentence, search_from):
         start = body.find(sentence, search_from)
+        if start == -1 and sentence.endswith("."):
+            start = body.find(sentence[:-1], search_from)
         return start if start != -1 else search_from
 
     def add_sentence(category, sentence, start):
@@ -380,6 +384,30 @@ def run():
 شما باید این فایل را بررسی نمایید.
 """
 
+LABEL_LIST_FIXTURE = """\
+**سرویس انجام می‌دهد:**
+
+- احراز هویت کاربر و مدیریت نشست فعال در حافظه کوتاه
+- بررسی دسترسی‌های خواندن و نوشتن برای هر مخزن داده
+- ثبت رویدادهای خطا در فایل گزارش روزانه سرور
+"""
+
+YAML_FRONTMATTER_FIXTURE = """\
+---
+name: sample
+description: short sentences, ی/ک, Persian; test
+---
+این جمله نخست است.
+شما باید این فایل را بررسی نمایید.
+"""
+
+LONG_BULLET_LINE_FIXTURE = """\
+موردهای زیر را بررسی کنید:
+
+- مورد اول کوتاه است
+- این مورد دوم بدون نقطه پایان نوشته شده است و عمداً بیش از بیست واژه دارد تا بررسی کنیم که شماره خط درست برگردانده می‌شود یا نه
+"""
+
 REPLY_FIXTURE = """**بله** — وضعیت بد است.
 
 ## چرا
@@ -425,14 +453,25 @@ def self_test():
     assert sentences("- پیچ‌ها را شل کنید.\n- سپس ادامه بدهید") == ["پیچ‌ها را شل کنید.", "سپس ادامه بدهید."]
     assert lint(TABLE_FIXTURE, "descriptive")["violations"]["sentence_over_limit"] == 0
     assert lint(LIST_FIXTURE, "descriptive")["violations"]["sentence_over_limit"] == 0
+    assert lint(LABEL_LIST_FIXTURE, "descriptive")["violations"]["sentence_over_limit"] == 0
+
+    long_prose = "واژه " * 30
+    assert lint(long_prose, "descriptive")["violations"]["sentence_over_limit"] >= 1
 
     assert has_persian("این یک متن فارسی است برای آزمایش.")
     assert not has_persian("This is pure English markdown without Persian prose.")
     assert not has_persian("# فقط یک عنوان\n\nThis body is English.")
 
-    # Line number must remain exact after a multi-line fenced code block.
+    # Line number must remain exact after a multi-line fenced code block or YAML frontmatter.
     cb_detail = lint_detail(CODEBLOCK_LINE_FIXTURE, "descriptive")
     assert len(cb_detail) == 1 and cb_detail[0]["line"] == 6 and cb_detail[0]["category"] == "bureaucratic_verb", cb_detail
+
+    fm_detail = lint_detail(YAML_FRONTMATTER_FIXTURE, "descriptive")
+    assert len(fm_detail) == 1 and fm_detail[0]["line"] == 6 and fm_detail[0]["category"] == "bureaucratic_verb", fm_detail
+
+    # A long bullet item without a trailing period must report its own line number.
+    bl_detail = lint_detail(LONG_BULLET_LINE_FIXTURE, "procedural")
+    assert len(bl_detail) == 1 and bl_detail[0]["line"] == 4 and bl_detail[0]["category"] == "sentence_over_limit", bl_detail
 
     # Exact parity between lint_detail and lint counts.
     detail = lint_detail(SLOP_FIXTURE, "procedural")

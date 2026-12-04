@@ -128,6 +128,21 @@ def test_stop_flags_slop_persian_reply_and_never_blocks():
     assert "opener" in msg and "closer" in msg and "slop" in msg and "bold" in msg and "em-dash" in msg and "colloquialism" in msg, msg
 
 
+def test_stop_flags_bureaucratic_verbs_in_persian_reply():
+    bad = "این پیکربندی معتبر می‌باشد."
+    code, out, err = run({"hook_event_name": "Stop", "last_assistant_message": bad})
+    assert code == 0 and "systemMessage" in out, (code, out)
+    msg = json.loads(out)["systemMessage"]
+    assert "bureaucratic" in msg, msg
+
+
+def test_stop_does_not_count_sentences():
+    """The reply register has no sentence cap. Length alone is not a defect."""
+    reply = " ".join(f"مرحله {i} اجرا شد." for i in range(20))
+    code, out, err = run({"hook_event_name": "Stop", "last_assistant_message": reply})
+    assert code == 0 and out.strip() == "", (code, out)
+
+
 def test_stop_skips_english_only_replies():
     en = "Great question! **Here** — this robust solution helps. I hope this helps!"
     code, out, err = run({"hook_event_name": "Stop", "last_assistant_message": en})

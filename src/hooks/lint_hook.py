@@ -113,9 +113,13 @@ def stop(event):
     for key, label in (("em_dash", "em-dash"), ("bold_spans", "bold span"), ("colloquial", "colloquialism")):
         if c[key]:
             problems.append(f"{c[key]} {label}(s)")
-    slop = lint.lint(strip_code(reply), "descriptive")["violations"].get("slop_word", 0)
+    reply_viol = lint.lint(strip_code(reply), "descriptive")["violations"]
+    slop = reply_viol.get("slop_word", 0)
     if slop:
         problems.append(f"{slop} slop word(s)")
+    bur = reply_viol.get("bureaucratic_verb", 0)
+    if bur:
+        problems.append(f"{bur} bureaucratic verb(s)")
     if OPENERS.search(norm_reply):
         problems.append("a filler opener")
     if CLOSERS.search(norm_reply):
