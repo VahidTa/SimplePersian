@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0, 2026-12-05
+
+- Upgraded `evals/blind_eval.py` (`evals/test_blind_eval.py`) with `info_loss` tracking (`skill_only_loss_pairs`), Wilson 95% confidence intervals for win/non-loss rates, Student's *t* 95% confidence intervals on criteria means and paired `skill - baseline` deltas, and inter-rater agreement metrics (pairwise agreement %, Cohen's κ, Fleiss' κ, and mean absolute rating differences).
+- Added lightweight Persian inflection matching and longest-first non-overlapping spans for `preferred_terms` in `evals/sp_lint.py`.
+- Added the BGP/MPLS/EVPN networking benchmark suite (`evals/scenarios_networking.json`), `--lint-config` scoring support in `evals/run_api_bench.py`, expanded `examples/dictionaries/networking.simple-persian.json`, and 16 committed generations in `evals/results/networking-2026-12-05/` (94.1% fewer doc violations/100w with 0 errors; 94.3% fewer visible reply defects).
+- Reduced prompt and reasoning overhead via single-pass drafting self-checks across `SKILL.md`, `prompts/system-prompt.md`, and `output-styles/simple-persian.md` plus `SIMPLE_PERSIAN_COMPACT=1` in `src/hooks/simple-persian-activate.js`.
+- Added Example 6 (BGP/networking with domain dictionary and conditional risk warning) to `examples/before-after.md`, aligned `README.md` and `README.fa.md` structure and Simple Persian compliance, and added `BACKLOG.md` to `.gitignore`.
+
 ## 1.1.0, 2026-12-05
 
 - Added severity levels (`error` vs `warning`) and `--strict-gate` in `evals/sp_lint.py`: moved hedging uncertainty (`ممکن است`, `شاید`, `احتمالاً`), `sentence_over_limit`, `trailing_condition`, and `synonym_rotation` into `warning` while keeping mechanical defects, slop, and weak procedural directives (`بهتر است`, `توصیه می‌شود`, `لازم است`) as `error` (`--gate`).
