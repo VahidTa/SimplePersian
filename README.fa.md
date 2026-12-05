@@ -50,16 +50,16 @@ codex plugin add simple-persian@simple-persian
 
 اسکریپت `python3 evals/check_numbers.py` در CI همهٔ عددهای زیر را از فایل‌های خام محاسبه می‌کند (۶۴ خروجی روی ۲ مدل). جدول‌های کامل در [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md) و [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md) قرار دارند.
 
-در پاسخ به ۸ پرسش فنی برنامه‌نویسان، خطاهای ظاهری قالب‌بندی **95.2%** تا **98.8%** کمتر شد. میانگین واژه‌های هر پاسخ نیز ۵۳ تا ۷۲ درصد کاهش یافت.
+در پاسخ به ۸ پرسش فنی برنامه‌نویسان، خطاهای ظاهری قالب‌بندی 95.2% تا 98.8% کمتر شد. میانگین واژه‌های هر پاسخ نیز ۵۳ تا ۷۲ درصد کاهش یافت.
 
-| مدل | حالت | تعداد | میانگین واژه | میانگین جمله | خط تیره بلند | متن ضخیم | عنوان | فهرست | خطای ظاهری کل | کاهش |
+| مدل | حالت | تعداد | میانگین واژه | میانگین جمله | خط تیرهٔ بلند | متن ضخیم | عنوان | فهرست | خطای ظاهری کل | کاهش |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `gemini-4-carbon-low` | بدون مهارت | 8 | 465.6 | 25.5 | 1 | 105 | 37 | 67 | 210 | |
 | `gemini-4-carbon-low` | با مهارت | 8 | 217.0 | 11.4 | 0 | 0 | 0 | 10 | 10 | 95.2% |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | بدون مهارت | 8 | 489.8 | 42.5 | 5 | 255 | 59 | 113 | 432 | |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | با مهارت | 8 | 135.9 | 11.5 | 0 | 5 | 0 | 0 | 5 | 98.8% |
 
-در ۸ متن مستندات فارسی، نرخ نقض قانون‌ها در هر ۱۰۰ واژه **77.9%** تا **91.7%** کاهش یافت.
+در ۸ متن مستندات فارسی، نرخ نقض قانون‌ها در هر ۱۰۰ واژه 77.9% تا 91.7% کاهش یافت.
 
 | مدل | تعداد | نقض در ۱۰۰ واژه (پایه -> مهارت) | کاهش | میانگین طول جمله | میانگین واژه | توکن خروجی (پایه -> مهارت) |
 |---|---:|---|---|---:|---|---|
@@ -101,7 +101,15 @@ codex plugin add simple-persian@simple-persian
 
 اسکریپت `evals/sp_lint.py` متن فارسی را از نظر نقض قانون‌های مکانیکی بررسی می‌کند. این اسکریپت خطاها را به دو سطح `error` و `warning` بخش‌بندی می‌کند. سطح `error` شامل نقص املایی، فعل اداری، محاوره، توصیهٔ مبهم و فینگلیش است. سطح `warning` موارد زمینه‌محور مانند طول جمله، تردید، شرط انتهای جمله و چرخش هم‌معنا را می‌شمارد. پرچم `--gate` فقط برای `error` خطا می‌گیرد و `--strict-gate` هشدارها را نیز رد می‌کند.
 
-اگر فایل `.simple-persian.json` در ریشهٔ پروژه باشد، اسکریپت و hook به صورت خودکار آن را می‌خوانند. دو واژه‌نامهٔ نمونه برای شبکه و بک‌اند در [`examples/dictionaries/networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json) و [`examples/dictionaries/backend.simple-persian.json`](examples/dictionaries/backend.simple-persian.json) قرار دارند.
+اگر فایل `.simple-persian.json` در ریشهٔ پروژه باشد، اسکریپت و hook به‌صورت خودکار آن را می‌خوانند. دو واژه‌نامهٔ نمونه برای شبکه و بک‌اند در [`examples/dictionaries/networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json) و [`examples/dictionaries/backend.simple-persian.json`](examples/dictionaries/backend.simple-persian.json) قرار دارند.
+
+```bash
+python3 evals/sp_lint.py --self-test
+python3 evals/sp_lint.py --type descriptive --detail --gate path/to/doc.md
+python3 evals/sp_lint.py --type reply path/to/reply.txt
+```
+
+برای گزارش خطای مثبت کاذب یا منفی کاذب در `evals/sp_lint.py`، از [الگوی گزارش linter](.github/ISSUE_TEMPLATE/linter-feedback.md) استفاده کنید.
 
 ### مرز اعتبارسنجی
 
@@ -111,15 +119,9 @@ codex plugin add simple-persian@simple-persian
 | واژه‌های ممنوع، حشو و واژه‌نامهٔ پروژه | اسکریپت مکانیکی (`evals/sp_lint.py`) |
 | هدف طول جمله (۲۰ و ۲۵ واژه) | هشدار مکانیکی همراه با بازبینی دستی |
 | دقت فنی و ریسک وابسته به محیط | بررسی زمینه‌محور با مدل یا مهندس |
-| روانی و طبیعی بودن نثر فارسی | ارزیابی کور بومی (`evals/blind_eval.py`) |
+| روانی و طبیعی بودن نثر فارسی | ارزیابی کور (داوری بدون دانستن منبع هر متن) با [`evals/blind_eval.py`](evals/blind_eval.py) |
 
-```bash
-python3 evals/sp_lint.py --self-test
-python3 evals/sp_lint.py --type descriptive --detail --gate path/to/doc.md
-python3 evals/sp_lint.py --type reply path/to/reply.txt
-```
-
-برای گسترش سنجش در ۸ دامنهٔ فنی، از [`evals/scenarios_extended.json`](evals/scenarios_extended.json) و اسکریپت ارزیابی کور [`evals/blind_eval.py`](evals/blind_eval.py) استفاده کنید. برای اجرای آزمون‌های کامل پروژه، دستورهای زیر را بزنید:
+برای گسترش سنجش در ۸ دامنهٔ فنی، از [`evals/scenarios_extended.json`](evals/scenarios_extended.json) و [`evals/blind_eval.py`](evals/blind_eval.py) استفاده کنید. برای اجرای آزمون‌های کامل پروژه، دستورهای زیر را اجرا کنید:
 
 ```bash
 python3 evals/test_run_api_bench.py
