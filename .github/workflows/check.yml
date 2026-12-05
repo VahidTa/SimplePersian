@@ -12,6 +12,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 evals/sp_lint.py --self-test
+      - run: python3 evals/sp_lint.py --type descriptive --strict-gate CHANGELOG.fa.md
       - run: python3 evals/test_run_api_bench.py
       - run: python3 evals/test_blind_eval.py
       - run: python3 evals/check_numbers.py

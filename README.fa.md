@@ -4,7 +4,7 @@
 
 این مهارت و اسکریپت‌های بررسی خودکار (hook، برنامه‌ای که هنگام یک رویداد اجرا می‌شود) فقط برای متن‌های فارسی کار می‌کنند. ابزار بررسی خودکار، متن‌های انگلیسی و پاسخ‌های انگلیسی را تشخیص می‌دهد و بدون تغییر از آن‌ها می‌گذرد.
 
-[English README](README.md)
+[English README](README.md). [تاریخچهٔ تغییرات (CHANGELOG.fa.md)](CHANGELOG.fa.md).
 
 ## نصب
 
@@ -48,7 +48,7 @@ codex plugin add simple-persian@simple-persian
 
 ## بنچمارک و نتیجهٔ اندازه‌گیری
 
-اسکریپت `python3 evals/check_numbers.py` در CI همهٔ عددهای زیر را از فایل‌های خام محاسبه می‌کند (۶۴ خروجی روی ۲ مدل). جدول‌های کامل در [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md) و [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md) قرار دارند.
+اسکریپت `python3 evals/check_numbers.py` در CI همهٔ عددهای زیر را از فایل‌های خام محاسبه می‌کند (۶۴ خروجی روی ۲ مدل). جدول‌های کامل در [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md) و [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md) قرار دارند. بنچمارک ۸ سناریوی شبکه نیز در [`networking-2026-12-05`](evals/results/networking-2026-12-05/RESULTS.md) در دسترس است.
 
 در پاسخ به ۸ پرسش فنی برنامه‌نویسان، خطاهای ظاهری قالب‌بندی 95.2% تا 98.8% کمتر شد. میانگین واژه‌های هر پاسخ نیز ۵۳ تا ۷۲ درصد کاهش یافت.
 
@@ -121,7 +121,9 @@ python3 evals/sp_lint.py --type reply path/to/reply.txt
 | دقت فنی و ریسک وابسته به محیط | بررسی زمینه‌محور با مدل یا مهندس |
 | روانی و طبیعی بودن نثر فارسی | ارزیابی کور (داوری بدون دانستن منبع هر متن) با [`evals/blind_eval.py`](evals/blind_eval.py) |
 
-برای گسترش سنجش در ۸ دامنهٔ فنی، از [`evals/scenarios_extended.json`](evals/scenarios_extended.json) و [`evals/blind_eval.py`](evals/blind_eval.py) استفاده کنید. این اسکریپت بازهٔ اطمینان، توافق داوران و حذف اطلاعات مهم را نیز گزارش می‌دهد. برای اجرای آزمون‌های کامل پروژه، دستورهای زیر را اجرا کنید:
+برای کاهش توکن آغاز نشست، متغیر `SIMPLE_PERSIAN_COMPACT=1` را تنظیم کنید تا hook خلاصهٔ کوتاه قانون‌ها را بخواند.
+
+برای گسترش سنجش در ۸ دامنهٔ فنی، از [`evals/scenarios_extended.json`](evals/scenarios_extended.json) و [`evals/scenarios_networking.json`](evals/scenarios_networking.json) استفاده کنید. اسکریپت [`evals/blind_eval.py`](evals/blind_eval.py) بازهٔ اطمینان، توافق داوران و حذف اطلاعات مهم را گزارش می‌دهد. برای اجرای آزمون‌های کامل پروژه، دستورهای زیر را اجرا کنید:
 
 ```bash
 python3 evals/test_run_api_bench.py
