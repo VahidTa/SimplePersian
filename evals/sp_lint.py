@@ -19,6 +19,7 @@ Usage:
   python3 sp_lint.py --type descriptive --detail --config .simple-persian.json file.md
   python3 sp_lint.py --self-test
 """
+import html
 import json
 import pathlib
 import re
@@ -311,12 +312,53 @@ def normalize_persian(text):
     return text.replace("\u064a", "\u06cc").replace("\u0643", "\u06a9")
 
 
+HTML_BLOCK_DROP = re.compile(
+    r"<!--[\s\S]*?-->"
+    r"|<(head|style|script|noscript|template|svg|pre|h[1-6]|summary)\b[^>]*>[\s\S]*?</\1\s*>",
+    re.I,
+)
+HTML_CODE = re.compile(r"<code\b[^>]*>[\s\S]*?</code\s*>", re.I)
+HTML_INLINE_TAG = re.compile(
+    r"</?(?:strong|em|b|i|u|s|span|a|mark|small|sub|sup|abbr|cite|q|del|ins|kbd|samp|var|time|label|bdi|bdo)\b[^>]*>",
+    re.I,
+)
+HTML_BLOCK_END = re.compile(
+    r"([^\s.!؟?:])[ \t]*(?:</(?:p|li|div|td|th|tr|dt|dd|blockquote|figcaption|caption|section|article|header|footer|aside|main)\s*>|<(?:br|hr)\b[^>]*/?>)",
+    re.I,
+)
+HTML_KNOWN_TAG = re.compile(
+    r"</?(?:!DOCTYPE|html|body|title|meta|link|div|p|ul|ol|li|dl|dt|dd|details|blockquote|figure|figcaption|section|article|header|footer|aside|main|nav|table|thead|tbody|tfoot|tr|td|th|caption|colgroup|col|img|hr|br|form|fieldset|legend|button|input|select|option|textarea|iframe)\b[^>]*>",
+    re.I,
+)
+
+
+def _strip_html(text):
+    """Strip HTML blocks, tags, and entities while preserving exact line counts and sentence boundaries."""
+    if "<" not in text:
+        return text
+    has_html = bool(
+        HTML_BLOCK_DROP.search(text)
+        or HTML_CODE.search(text)
+        or HTML_INLINE_TAG.search(text)
+        or HTML_KNOWN_TAG.search(text)
+    )
+    if not has_html:
+        return text
+    text = HTML_BLOCK_DROP.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    text = HTML_CODE.sub(lambda m: " CODESPAN " + ("\n" * m.group(0).count("\n")), text)
+    text = HTML_INLINE_TAG.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    text = HTML_BLOCK_END.sub(lambda m: m.group(1) + ". " + ("\n" * m.group(0).count("\n")), text)
+    text = HTML_KNOWN_TAG.sub(lambda m: " " + ("\n" * m.group(0).count("\n")), text)
+    return html.unescape(text)
+
+
 def strip_code(text):
-    """Strip frontmatter, code blocks, inline code, headings, URLs, and table formatting while preserving line count."""
+    """Strip frontmatter, code blocks, inline code, HTML blocks/tags, headings, URLs, and table formatting while preserving line count."""
     text = text.replace("\r\n", "\n")
     text = re.sub(r"\A---\n[\s\S]*?\n---(?:\n|$)", lambda m: "\n" * m.group(0).count("\n"), text)
     text = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
     text = re.sub(r"`[^`\n]+`", " CODESPAN ", text)
+    text = _strip_html(text)
     text = re.sub(r"^#+\s.*$", " ", text, flags=re.M)
     text = re.sub(r"https?://[^\s)\]>]+", " URL ", text)
     text = re.sub(r"^\s*\|[\s:|-]+\|\s*$", " ", text, flags=re.M)
@@ -614,6 +656,31 @@ REPLY_FIXTURE = """**بله** — وضعیت بد است.
 
 اکنون آن را بررسی کنین. سپس مقیاس بدهید."""
 
+HTML_FIXTURE = """<!-- نظر موقت؛ نباید شمرده شود -->
+<style>
+.box { color: red; font-size: 14px; }
+</style>
+<details>
+<summary>خلاصه — عنوان</summary>
+<h2>عنوان بخش — آزمایشی</h2>
+<p>این متن از <strong>نام</strong> &amp; مقدار <code dir="ltr">kubectl get nodes; echo ok</code> استفاده می‌کند.</p>
+<ul>
+<li>مورد یکم کوتاه است</li>
+<li>مورد دوم هم کوتاه است</li>
+<li>مورد سوم هم کوتاه است</li>
+<li>مورد چهارم کوتاه نیست چون باید همه چیز درست بماند</li>
+</ul>
+<pre dir="ltr">
+kubectl get pods;
+# می شود
+</pre>
+<p>این فایل را بررسی نمایید.</p>
+</details>
+<script>
+const msg = "شما باید این را چک کنید؛";
+</script>
+"""
+
 
 def self_test():
     slop = lint(SLOP_FIXTURE, "procedural")
@@ -743,6 +810,16 @@ def self_test():
         assert found == cfg_file.resolve(), (found, cfg_file)
         loaded = load_config(found)
         assert loaded["limits"]["procedural"] == 22 and "Route Reflector" in loaded["approved_terms"], loaded
+
+    html_rep = lint(HTML_FIXTURE, "procedural")
+    html_detail = lint_detail(HTML_FIXTURE, "procedural")
+    assert html_rep["violations"]["semicolon"] == 0, html_rep
+    assert html_rep["violations"]["em_dash"] == 0, html_rep
+    assert html_rep["violations"]["sentence_over_limit"] == 0, html_rep
+    assert html_rep["violations"]["orthography"] == 0, html_rep
+    assert len(html_detail) == 1 and html_detail[0]["line"] == 19 and html_detail[0]["category"] == "bureaucratic_verb", html_detail
+    md_placeholder = "آدرس <ip> و مقدار <token> را بنویسید."
+    assert "<ip>" in strip_code(md_placeholder) and "<token>" in strip_code(md_placeholder), strip_code(md_placeholder)
 
     print("self-test OK:", slop["violations_total"], "violations in slop fixture, 0 in clean")
 
