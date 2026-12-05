@@ -18,14 +18,20 @@ sys.path.insert(0, str(HERE))
 import run_api_bench as rab  # noqa: E402
 import sp_lint  # noqa: E402
 
-RUN_DIRS = (
-    HERE / "results" / "agy-2026-12-05",
-    HERE / "results" / "openrouter-2026-12-05",
+RUNS = (
+    (HERE / "results" / "agy-2026-12-05", HERE / "scenarios.json", None),
+    (HERE / "results" / "openrouter-2026-12-05", HERE / "scenarios.json", None),
+    (
+        HERE / "results" / "networking-2026-12-05",
+        HERE / "scenarios_networking.json",
+        ROOT / "examples" / "dictionaries" / "networking.simple-persian.json",
+    ),
 )
 
 
-def recompute(res_dir):
-    scen_types = {s["id"]: s["type"] for s in json.loads((HERE / "scenarios.json").read_text(encoding="utf-8"))}
+def recompute(res_dir, scenarios_path, lint_config_path=None):
+    scen_types = {s["id"]: s["type"] for s in json.loads(scenarios_path.read_text(encoding="utf-8"))}
+    lint_cfg = sp_lint.load_config(lint_config_path) if lint_config_path else None
     doc_files = sorted((res_dir / "raw" / "docs").glob("*.json"))
     reply_files = sorted((res_dir / "raw" / "replies").glob("*.json"))
     if not doc_files or not reply_files:
@@ -39,7 +45,7 @@ def recompute(res_dir):
         d = json.loads(p.read_text(encoding="utf-8"))
         all_raw.append(d)
         sc_type = d.get("type") or scen_types[d["scenario"]]
-        lint = sp_lint.lint(d["text"], sc_type)
+        lint = sp_lint.lint(d["text"], sc_type, config=lint_cfg)
         d["lint"] = lint
         doc_by_model.setdefault(d["model"], {c: [] for c in rab.CONDITIONS})[d["condition"]].append(d)
         for cat, val in lint["violations"].items():
@@ -133,8 +139,8 @@ def require_tokens(path, label, tokens):
 def main():
     readme_tokens = []
     summaries = []
-    for res_dir in RUN_DIRS:
-        expected = recompute(res_dir)
+    for res_dir, scenarios_path, lint_config_path in RUNS:
+        expected = recompute(res_dir, scenarios_path, lint_config_path)
         committed = json.loads((res_dir / "results.json").read_text(encoding="utf-8"))
         for key in ("docs", "replies"):
             if committed.get(key) != expected[key]:
@@ -171,7 +177,7 @@ def main():
         require_tokens(res_dir / "RESULTS.md", f"{res_dir.name}/RESULTS.md", run_tokens + [expected["docs"]["max_reasoning_tokens"]])
         readme_tokens.extend(run_tokens)
         summaries.append(
-            f"{doc_m['model']}: docs {doc_m['baseline_viol_per_100w']}->{doc_m['skill_viol_per_100w']} "
+            f"{res_dir.name}/{doc_m['model']}: docs {doc_m['baseline_viol_per_100w']}->{doc_m['skill_viol_per_100w']} "
             f"(-{doc_m['reduction_pct']}%), replies {rep_m['baseline_visible_total']}->{rep_m['skill_visible_total']} "
             f"(-{rep_m['visible_reduction_pct']}%)"
         )

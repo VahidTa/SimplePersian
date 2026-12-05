@@ -81,7 +81,7 @@ More rewrites in [`examples/before-after.md`](examples/before-after.md): READMEs
 
 ## Benchmarks
 
-`python3 evals/check_numbers.py` recomputes every number below from committed raw files on every CI push (64 generations across 2 models: 32 baseline, 32 skill). Full tables and raw files live in [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md), [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md), and our 8-scenario networking suite [`networking-2026-12-05`](evals/results/networking-2026-12-05/RESULTS.md).
+`python3 evals/check_numbers.py` recomputes every number below from committed raw files on every CI push (80 generations across 3 runs: 64 general and 16 networking). Full tables and raw files live in [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md), [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md), and [`networking-2026-12-05`](evals/results/networking-2026-12-05/RESULTS.md).
 
 Chat replies across 8 Persian developer questions (`prompts/system-prompt.md` rule block as system prompt): 95.2%–98.8% fewer visible formatting defects and 53%–72% fewer words per reply.
 
@@ -99,7 +99,16 @@ Documents across 8 Persian writing tasks (`skills/simple-persian/SKILL.md` as sy
 | `gemini-4-carbon-low` | 8/8 | 2.52 -> 0.21 | 91.7% | 19.4 -> 12.6 | 104.2 -> 116.6 | 260 -> 226 |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | 8/8 | 2.44 -> 0.54 | 77.9% | 15.2 -> 11.2 | 117.9 -> 69.0 | 394 -> 946 |
 
-Scope and caveats: `gemini-4-carbon-low` ran via `agy -p` (`--disable-slash-commands` from `/tmp`), and `nvidia/nemotron-3-ultra-550b-a55b:free` ran via the OpenRouter API. On `gemini-4-carbon-low`, the 10 remaining reply bullets are two 5-step numbered lists allowed by the reply rule, though `reader_check` still counts them. On `nvidia/nemotron-3-ultra-550b-a55b:free`, chat replies dropped from `1452` to `536` completion tokens (`44.7s` to `12.3s`), while documents spent more `reasoning_tokens` (`138` to `803`). Run `evals/run_api_bench.py` to test more models, or set `SIMPLE_PERSIAN_COMPACT=1` on `SessionStart` for the short summary prompt.
+### Networking domain (BGP, MPLS, EVPN, and runbooks)
+
+We tested 8 Persian networking scenarios in [`evals/scenarios_networking.json`](evals/scenarios_networking.json) with `gemini-4-carbon-low` and [`networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json). Across 6 documents and runbooks, violations dropped 94.1% (`3.53 -> 0.21` per 100 words, with `0` errors).
+
+| Suite | Metric (baseline -> skill) | Change | Notes |
+|---|---|---|---|
+| Documents (`n = 6/6`) | viol/100w: `3.53 -> 0.21` | `94.1%` fewer | `0` skill errors (`2` length warnings), words `165.3 -> 156.5`, sent. len `19.3 -> 15.3`, out tok `326 -> 308` |
+| On-call replies (`n = 2/2`) | visible defects: `88 -> 5` | `94.3%` fewer | Words `814.5 -> 243.0`, sent. `36.5 -> 12.0`, bold `46 -> 0`, headers `11 -> 0`, bullets `31 -> 5`, em-dash `0 -> 0` |
+
+Scope and caveats: `gemini-4-carbon-low` ran via `agy -p` (`--disable-slash-commands` from `/tmp`), and `nvidia/nemotron-3-ultra-550b-a55b:free` ran via the OpenRouter API. On `gemini-4-carbon-low`, the 10 general and 5 networking reply bullets are numbered step lists allowed by the reply rule. On `nvidia/nemotron-3-ultra-550b-a55b:free`, chat replies dropped from `1452` to `536` completion tokens (`44.7s` to `12.3s`), while documents spent more `reasoning_tokens` (`138` to `803`). Run `evals/run_api_bench.py` to test more models, or set `SIMPLE_PERSIAN_COMPACT=1` on `SessionStart` for the short summary prompt.
 
 ## The rules
 
@@ -170,7 +179,7 @@ Benchmark runners, extended multi-domain scenarios, and blind evaluation tools l
 - [`evals/run_api_bench.py`](evals/run_api_bench.py): runs doc and reply benchmarks via OpenRouter, OpenAI-compatible APIs, or `agy -p`. Supports `--scenarios-file` and `--lint-config`.
 - [`evals/scenarios_extended.json`](evals/scenarios_extended.json): 16 scenarios across 8 domains (API docs, networking, installation, troubleshooting, error messages, incidents, explanations, chat).
 - [`evals/scenarios_networking.json`](evals/scenarios_networking.json): 8 networking scenarios covering BGP, MPLS, EVPN, and troubleshooting runbooks ([`networking-2026-12-05`](evals/results/networking-2026-12-05/RESULTS.md)).
-- [`evals/blind_eval.py`](evals/blind_eval.py): creates anonymized A/B worksheets (`prepare`) and computes Wilson 95% CIs, paired deltas, kappa agreement, and `info_loss` rates (`score`).
+- [`evals/blind_eval.py`](evals/blind_eval.py): creates anonymized A/B packets (`prepare`) across 5 metrics (clarity, naturalness, accuracy, completeness, readability). Computes Wilson 95% CIs, paired deltas, kappa agreement, and `info_loss` rates (`score`).
 - [`evals/check_numbers.py`](evals/check_numbers.py): checks every published benchmark metric against committed raw outputs.
 - [`evals/run_bench.py`](evals/run_bench.py), [`evals/run_reply_bench.py`](evals/run_reply_bench.py), [`evals/score_text_dir.py`](evals/score_text_dir.py), [`evals/pressure-tests.md`](evals/pressure-tests.md): CLI runners and manual pressure checklists.
 

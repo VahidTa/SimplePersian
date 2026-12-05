@@ -18,7 +18,8 @@ import random
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-CRITERIA = ("clarity", "accuracy", "natural_persian")
+CRITERIA = ("clarity", "naturalness", "accuracy", "completeness", "readability")
+CRITERIA_ALIASES = {"natural_persian": "naturalness"}
 Z_95 = 1.959963984540054
 _T_CRIT_95 = {
     1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
@@ -211,9 +212,11 @@ def prepare_blind_eval(results_dir, out_dir, suite="both", seed=42, extra_scenar
         "",
         "## معیارهای امتیازدهی (۱ = ضعیف، ۵ = عالی)",
         "",
-        "- `clarity`: وضوح، کوتاهی و فهم در یک بار خواندن",
-        "- `accuracy`: دقت فنی، کامل بودن اطلاعات و حفظ کدها/خطاها",
-        "- `natural_persian`: طبیعی و روان بودن نثر و رسم‌الخط فارسی",
+        "- `clarity`: وضوح — آیا خواننده متن را به‌راحتی می‌فهمد؟",
+        "- `naturalness`: طبیعی بودن — آیا نثر شبیه فارسی طبیعی و معیار است؟",
+        "- `accuracy`: دقت فنی — آیا اطلاعات فنی، اصطلاح‌ها و دستورها درست هستند؟",
+        "- `completeness`: کامل بودن — آیا همهٔ واقعیت‌ها، شرط‌ها و هشدارهای ضروری حفظ شده‌اند؟",
+        "- `readability`: خوانایی — آیا خواننده متن را در یک بار خواندن متوجه می‌شود؟",
         "- `info_loss`: آیا نسخه برای کوتاه‌سازی، واقعیت فنی، پرچم یا هشدار مهمی را حذف کرده است (`true` / `false`)",
         "- `winner`: انتخاب برندهٔ کلی (`\"A\"`، `\"B\"` یا `\"tie\"`)",
         "",
@@ -278,7 +281,8 @@ def prepare_blind_eval(results_dir, out_dir, suite="both", seed=42, extra_scenar
                 text_b,
                 "",
                 "**Score (`blind_scores_template.json`):** `winner` (`A` / `B` / `tie`), "
-                "`clarity` (1-5), `accuracy` (1-5), `natural_persian` (1-5), `info_loss` (`true` / `false`)",
+                "`clarity` (1-5), `naturalness` (1-5), `accuracy` (1-5), `completeness` (1-5), `readability` (1-5), "
+                "`info_loss` (`true` / `false`)",
                 "",
                 "---",
                 "",
@@ -293,7 +297,7 @@ def prepare_blind_eval(results_dir, out_dir, suite="both", seed=42, extra_scenar
     }
     tpl_obj = {
         "reviewer": "",
-        "instructions": "Fill winner ('A', 'B', or 'tie'), integer scores 1..5 for clarity/accuracy/natural_persian, and info_loss boolean (true/false).",
+        "instructions": "Fill winner ('A', 'B', or 'tie'), integer scores 1..5 for clarity/naturalness/accuracy/completeness/readability, and info_loss boolean (true/false).",
         "items": score_template_items,
     }
 
@@ -370,6 +374,11 @@ def score_blind_eval(key_path, score_paths):
                 cond = k[side]
                 for crit in CRITERIA:
                     val = side_scores.get(crit)
+                    if val is None:
+                        for alias, canonical in CRITERIA_ALIASES.items():
+                            if canonical == crit and alias in side_scores:
+                                val = side_scores.get(alias)
+                                break
                     if isinstance(val, (int, float)) and not isinstance(val, bool):
                         fval = float(val)
                         pair_crit[crit][cond] = fval
@@ -484,21 +493,19 @@ def render_score_markdown(summary):
     lines.extend(
         [
             "",
-            "| Subset | n | Skill wins | Baseline wins | Ties | Clarity (base->skill) | Accuracy (base->skill) | Natural Persian (base->skill) |",
-            "|---|---:|---:|---:|---:|---|---|---|",
+            "| Subset | n | Skill wins | Baseline wins | Ties | Skill win rate (95% CI) | Non-loss (95% CI) |",
+            "|---|---:|---:|---:|---:|---|---|",
         ]
     )
     rows = [("overall", ov)] + list(summary["by_suite"].items())
     for label, row in rows:
-        mr = row["mean_ratings"]
-        cells = []
-        for crit in CRITERIA:
-            b_val = mr["baseline"][crit]
-            s_val = mr["skill"][crit]
-            cells.append(f"{b_val if b_val is not None else '-'} -> {s_val if s_val is not None else '-'}")
+        wci = row.get("skill_win_rate_ci95_pct")
+        nci = row.get("non_loss_ci95_pct")
+        w_str = f"{row['skill_win_rate_pct']}% ({wci[0]}%–{wci[1]}%)" if wci else f"{row['skill_win_rate_pct']}%"
+        n_str = f"{row['non_loss_pct']}% ({nci[0]}%–{nci[1]}%)" if nci else f"{row['non_loss_pct']}%"
         lines.append(
             f"| {label} | {row['evaluated']} | {row['skill_wins']} | {row['baseline_wins']} | {row['ties']} | "
-            f"{cells[0]} | {cells[1]} | {cells[2]} |"
+            f"{w_str} | {n_str} |"
         )
 
     rs = ov.get("rating_stats") or {}

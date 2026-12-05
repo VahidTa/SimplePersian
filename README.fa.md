@@ -48,7 +48,7 @@ codex plugin add simple-persian@simple-persian
 
 ## بنچمارک و نتیجهٔ اندازه‌گیری
 
-اسکریپت `python3 evals/check_numbers.py` در CI همهٔ عددهای زیر را از فایل‌های خام محاسبه می‌کند (۶۴ خروجی روی ۲ مدل). جدول‌های کامل در [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md) و [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md) قرار دارند. بنچمارک ۸ سناریوی شبکه نیز در [`networking-2026-12-05`](evals/results/networking-2026-12-05/RESULTS.md) در دسترس است.
+اسکریپت `python3 evals/check_numbers.py` در CI همهٔ عددهای زیر را از فایل‌های خام محاسبه می‌کند (۸۰ خروجی در ۳ اجرا: ۶۴ عمومی و ۱۶ شبکه). جدول‌های کامل در [`agy-2026-12-05`](evals/results/agy-2026-12-05/RESULTS.md)، [`openrouter-2026-12-05`](evals/results/openrouter-2026-12-05/RESULTS.md) و [`networking-2026-12-05`](evals/results/networking-2026-12-05/RESULTS.md) قرار دارند.
 
 در پاسخ به ۸ پرسش فنی برنامه‌نویسان، خطاهای ظاهری قالب‌بندی 95.2% تا 98.8% کمتر شد. میانگین واژه‌های هر پاسخ نیز ۵۳ تا ۷۲ درصد کاهش یافت.
 
@@ -66,7 +66,16 @@ codex plugin add simple-persian@simple-persian
 | `gemini-4-carbon-low` | 8/8 | 2.52 -> 0.21 | 91.7% | 19.4 -> 12.6 | 104.2 -> 116.6 | 260 -> 226 |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | 8/8 | 2.44 -> 0.54 | 77.9% | 15.2 -> 11.2 | 117.9 -> 69.0 | 394 -> 946 |
 
-مدل `gemini-4-carbon-low` از مسیر `agy -p` و مدل `nvidia/nemotron-3-ultra-550b-a55b:free` از API سایت OpenRouter اجرا شدند. در `gemini-4-carbon-low`، ۱۰ بند فهرست در پاسخ‌ها مربوط به دو فهرست گام‌های ترتیبی است. در `nvidia/nemotron-3-ultra-550b-a55b:free`، توکن خروجی به دلیل توکن استدلال بازبینی (`138` به `803`) بالا رفت. شما می‌توانید با `evals/run_api_bench.py` مدل‌های دیگر را نیز بیازمایید.
+### دامنهٔ شبکه (BGP، MPLS، EVPN و راهنمای عملیات)
+
+ما ۸ سناریوی شبکه در [`evals/scenarios_networking.json`](evals/scenarios_networking.json) را با مدل `gemini-4-carbon-low` و واژه‌نامهٔ [`networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json) آزمایش کردیم. در ۶ سند و راهنمای عملیات، نرخ نقض از 3.53 به 0.21 در ۱۰۰ واژه (94.1% کاهش، با ۰ خطا) رسید.
+
+| بخش | تغییر (پایه -> مهارت) | کاهش | جزئیات |
+|---|---|---|---|
+| سندهای شبکه (`6/6`) | نقض در ۱۰۰ واژه: `3.53 -> 0.21` | `94.1%` | میانگین واژه `165.3 -> 156.5`، طول جمله `19.3 -> 15.3`، توکن `326 -> 308` |
+| پاسخ‌های آنکال (`2/2`) | خطای ظاهری: `88 -> 5` | `94.3%` | واژه‌ها `814.5 -> 243.0`، جمله‌ها `36.5 -> 12.0`، ضخیم `46 -> 0`، عنوان `11 -> 0`، فهرست `31 -> 5`، خط تیره `0 -> 0` |
+
+مدل `gemini-4-carbon-low` از مسیر `agy -p` و مدل `nvidia/nemotron-3-ultra-550b-a55b:free` از API سایت OpenRouter اجرا شدند. در `gemini-4-carbon-low`، ۱۰ بند فهرست عمومی و ۵ بند فهرست شبکه مربوط به گام‌های ترتیبی است. در `nvidia/nemotron-3-ultra-550b-a55b:free`، توکن خروجی سندها به دلیل توکن استدلال بازبینی (`138` به `803`) بالا رفت. شما می‌توانید با `evals/run_api_bench.py` مدل‌های دیگر را نیز بیازمایید.
 
 ## خلاصهٔ قانون‌ها
 

@@ -53,6 +53,10 @@ class TestBlindEval(unittest.TestCase):
             # No leakage of condition names or model slug inside the reviewer worksheet/template.
             tpl = json.loads((out1 / "blind_scores_template.json").read_text(encoding="utf-8"))
             tpl_text = json.dumps(tpl, ensure_ascii=False)
+            for crit in be.CRITERIA:
+                self.assertIn(crit, ws1)
+                self.assertIn(crit, tpl["items"][0]["A"])
+                self.assertIn(crit, tpl["items"][0]["B"])
             self.assertIn("info_loss", ws1)
             self.assertIn("info_loss", tpl["items"][0]["A"])
             self.assertIn("info_loss", tpl["items"][0]["B"])
@@ -83,17 +87,43 @@ class TestBlindEval(unittest.TestCase):
                 pid = item["pair_id"]
                 item["winner"] = side_for_skill[pid]
                 item[side_for_skill[pid]] = {
-                    "clarity": 5, "accuracy": 5 if idx == 0 else 2, "natural_persian": 5, "info_loss": idx == 1,
+                    "clarity": 5,
+                    "naturalness": 5,
+                    "accuracy": 5 if idx == 0 else 2,
+                    "completeness": 5 if idx == 0 else 2,
+                    "readability": 5,
+                    "info_loss": idx == 1,
                 }
-                item[side_for_base[pid]] = {"clarity": 3, "accuracy": 4, "natural_persian": 3, "info_loss": False}
+                item[side_for_base[pid]] = {
+                    "clarity": 3,
+                    "naturalness": 3,
+                    "accuracy": 4,
+                    "completeness": 4,
+                    "readability": 3,
+                    "info_loss": False,
+                }
 
             # Reviewer 2 picks skill on pair-001 and tie on pair-002 (partial disagreement).
             r2 = json.loads((pkt / "blind_scores_template.json").read_text(encoding="utf-8"))
             for idx, item in enumerate(r2["items"]):
                 pid = item["pair_id"]
                 item["winner"] = side_for_skill[pid] if idx == 0 else "tie"
-                item[side_for_skill[pid]] = {"clarity": 4, "accuracy": 5, "natural_persian": 4, "info_loss": False}
-                item[side_for_base[pid]] = {"clarity": 2, "accuracy": 4, "natural_persian": 4, "info_loss": False}
+                item[side_for_skill[pid]] = {
+                    "clarity": 4,
+                    "naturalness": 4,
+                    "accuracy": 5,
+                    "completeness": 5,
+                    "readability": 4,
+                    "info_loss": False,
+                }
+                item[side_for_base[pid]] = {
+                    "clarity": 2,
+                    "naturalness": 4,
+                    "accuracy": 4,
+                    "completeness": 4,
+                    "readability": 3,
+                    "info_loss": False,
+                }
 
             s1_path = tmp / "r1.json"
             s2_path = tmp / "r2.json"
@@ -113,8 +143,11 @@ class TestBlindEval(unittest.TestCase):
             self.assertTrue(0.0 <= lo <= 75.0 <= hi <= 100.0, ov["skill_win_rate_ci95_pct"])
             self.assertEqual(ov["mean_ratings"]["skill"]["clarity"], 4.5)
             self.assertEqual(ov["mean_ratings"]["baseline"]["clarity"], 2.5)
+            self.assertEqual(ov["mean_ratings"]["skill"]["naturalness"], 4.5)
+            self.assertEqual(ov["mean_ratings"]["skill"]["readability"], 4.5)
             self.assertEqual(ov["paired_deltas"]["clarity"]["mean"], 2.0)
             self.assertIsNotNone(ov["paired_deltas"]["clarity"]["ci95"])
+            self.assertEqual(ov["paired_deltas"]["readability"]["mean"], 1.5)
             self.assertEqual(ov["info_loss"]["skill_count"], 1)
             self.assertEqual(ov["info_loss"]["baseline_count"], 0)
             self.assertEqual(ov["info_loss"]["skill_only_loss_pairs"][0]["pair_id"], "pair-002")
@@ -131,7 +164,31 @@ class TestBlindEval(unittest.TestCase):
             self.assertIn("95% CI:", md)
             self.assertIn("Information loss:", md)
             self.assertIn("Criteria breakdown", md)
+            self.assertIn("| completeness |", md)
+            self.assertIn("| readability |", md)
             self.assertIn("Inter-rater agreement", md)
+
+    def test_legacy_natural_persian_key_maps_to_naturalness(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = pathlib.Path(d)
+            res_dir = tmp / "results"
+            self._make_sample_results(res_dir)
+            pkt = tmp / "pkt"
+            be.prepare_blind_eval(res_dir, pkt, seed=5)
+            key = json.loads((pkt / "blind_key.json").read_text(encoding="utf-8"))
+            side_for_skill = {p["pair_id"]: ("A" if p["A"] == "skill" else "B") for p in key["pairs"]}
+            side_for_base = {p["pair_id"]: ("B" if p["A"] == "skill" else "A") for p in key["pairs"]}
+            tpl = json.loads((pkt / "blind_scores_template.json").read_text(encoding="utf-8"))
+            for item in tpl["items"]:
+                pid = item["pair_id"]
+                item["winner"] = side_for_skill[pid]
+                item[side_for_skill[pid]] = {"clarity": 5, "accuracy": 5, "natural_persian": 5}
+                item[side_for_base[pid]] = {"clarity": 3, "accuracy": 4, "natural_persian": 2}
+            sp = tmp / "legacy.json"
+            sp.write_text(json.dumps(tpl, ensure_ascii=False), encoding="utf-8")
+            summary = be.score_blind_eval(pkt / "blind_key.json", [sp])
+            self.assertEqual(summary["overall"]["mean_ratings"]["skill"]["naturalness"], 5.0)
+            self.assertEqual(summary["overall"]["mean_ratings"]["baseline"]["naturalness"], 2.0)
 
     def test_agreement_perfect_two_raters_and_three_raters_fleiss(self):
         with tempfile.TemporaryDirectory() as d:
@@ -149,8 +206,8 @@ class TestBlindEval(unittest.TestCase):
                 for idx, item in enumerate(tpl["items"]):
                     pid = item["pair_id"]
                     item["winner"] = side_for_skill[pid] if (i < 2 or idx == 0) else "tie"
-                    item["A"] = {"clarity": 4, "accuracy": 5, "natural_persian": 4}
-                    item["B"] = {"clarity": 4, "accuracy": 5, "natural_persian": 4}
+                    item["A"] = {"clarity": 4, "naturalness": 4, "accuracy": 5, "completeness": 4, "readability": 4}
+                    item["B"] = {"clarity": 4, "naturalness": 4, "accuracy": 5, "completeness": 4, "readability": 4}
                 p = tmp / f"rev{i}.json"
                 p.write_text(json.dumps(tpl, ensure_ascii=False), encoding="utf-8")
                 paths.append(p)
