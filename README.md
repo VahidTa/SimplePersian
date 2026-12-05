@@ -77,7 +77,7 @@ Left is typical unedited AI Persian output. Right is the same content rewritten 
 </tr>
 </table>
 
-More rewrites in [`examples/before-after.md`](examples/before-after.md): READMEs, troubleshooting guides, error messages, incident reports, and release notes.
+More rewrites in [`examples/before-after.md`](examples/before-after.md): READMEs, troubleshooting guides, error messages, incident reports, release notes, and network runbooks with domain dictionaries and conditional warnings.
 
 ## Benchmarks
 
