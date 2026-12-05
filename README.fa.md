@@ -121,7 +121,7 @@ python3 evals/sp_lint.py --type reply path/to/reply.txt
 | دقت فنی و ریسک وابسته به محیط | بررسی زمینه‌محور با مدل یا مهندس |
 | روانی و طبیعی بودن نثر فارسی | ارزیابی کور (داوری بدون دانستن منبع هر متن) با [`evals/blind_eval.py`](evals/blind_eval.py) |
 
-برای گسترش سنجش در ۸ دامنهٔ فنی، از [`evals/scenarios_extended.json`](evals/scenarios_extended.json) و [`evals/blind_eval.py`](evals/blind_eval.py) استفاده کنید. برای اجرای آزمون‌های کامل پروژه، دستورهای زیر را اجرا کنید:
+برای گسترش سنجش در ۸ دامنهٔ فنی، از [`evals/scenarios_extended.json`](evals/scenarios_extended.json) و [`evals/blind_eval.py`](evals/blind_eval.py) استفاده کنید. این اسکریپت بازهٔ اطمینان، توافق داوران و حذف اطلاعات مهم را نیز گزارش می‌دهد. برای اجرای آزمون‌های کامل پروژه، دستورهای زیر را اجرا کنید:
 
 ```bash
 python3 evals/test_run_api_bench.py

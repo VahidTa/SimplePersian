@@ -139,12 +139,18 @@ Two modes. Plain, the default, aims to make Persian technical writing clearer, m
 
 Use `--gate` in CI to fail on errors only, or `--strict-gate` to fail on warnings as well.
 
+```bash
+python3 evals/sp_lint.py --self-test
+python3 evals/sp_lint.py --type descriptive --detail --gate path/to/doc.md
+python3 evals/sp_lint.py --type reply path/to/reply.txt
+```
+
 ### Project overrides (`.simple-persian.json`)
 
 Place a `.simple-persian.json` file in your project root (loaded automatically when linting files, by `src/hooks/lint_hook.py`, or via `--config`) to define domain terminology and thresholds:
 
 - `approved_terms`: technical terms (such as `BGP`, `Route Reflector`, `Next Hop`) treated as single words and exempt from slop/Finglish checks.
-- `preferred_terms`: team term swaps (`{"دیتابیس": "پایگاه‌داده"}`).
+- `preferred_terms`: team term swaps (`{"دیتابیس": "پایگاه‌داده"}`). Single-word Persian keys also match common inflections (`ها`, `‌ها`, `های`, `ی`).
 - `allow_words`, `limits`, and `severities` (`"error"`, `"warning"`, or `"off"`).
 
 Sample domain presets live in [`examples/dictionaries/networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json) and [`examples/dictionaries/backend.simple-persian.json`](examples/dictionaries/backend.simple-persian.json).
@@ -159,17 +165,11 @@ Sample domain presets live in [`examples/dictionaries/networking.simple-persian.
 | Technical accuracy and context-dependent uncertainty | LLM / context-aware technical review |
 | Semantic clarity and natural Persian prose | Native-speaker blind evaluation (`evals/blind_eval.py`) |
 
-```bash
-python3 evals/sp_lint.py --self-test
-python3 evals/sp_lint.py --type descriptive --detail --gate path/to/doc.md
-python3 evals/sp_lint.py --type reply path/to/reply.txt
-```
-
 Benchmark runners, expanded multi-domain scenarios, and blind human evaluation live in `evals/`:
 
 - [`evals/run_api_bench.py`](evals/run_api_bench.py): runs document and reply benchmarks across OpenRouter, OpenAI-compatible APIs, or `agy -p` (`--scenarios-file evals/scenarios_extended.json` runs the 16-scenario suite).
 - [`evals/scenarios_extended.json`](evals/scenarios_extended.json): 16 scenarios across 8 domains (API docs, network engineering, installation, troubleshooting, error messages, incident reports, technical explanations, and conversational Persian).
-- [`evals/blind_eval.py`](evals/blind_eval.py): generates anonymized blind A/B worksheets (`prepare`) and unblinds native-speaker ratings (`score`).
+- [`evals/blind_eval.py`](evals/blind_eval.py): generates anonymized blind A/B worksheets (`prepare`) and unblinds multi-reviewer scores (`score`) with Wilson 95% CIs, paired criterion deltas, Cohen's/Fleiss' kappa agreement, and `info_loss` flags.
 - [`evals/check_numbers.py`](evals/check_numbers.py): verifies every committed benchmark metric against raw outputs.
 - [`evals/run_bench.py`](evals/run_bench.py), [`evals/run_reply_bench.py`](evals/run_reply_bench.py), [`evals/score_text_dir.py`](evals/score_text_dir.py), [`evals/pressure-tests.md`](evals/pressure-tests.md): scenario runners and manual pressure checklists.
 

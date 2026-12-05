@@ -270,6 +270,16 @@ def _term_pattern(term):
     return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(norm) + r"(?![A-Za-z0-9_])", re.I)
 
 
+def _preferred_term_pattern(term):
+    """Match a preferred term and common Persian inflection suffixes on single Persian words."""
+    norm = normalize_persian(term.strip())
+    if PERSIAN_LETTER.search(norm):
+        if len(norm.split()) == 1 and not norm.endswith(("ها", "های", "هایی")):
+            return re.compile(WB_L + _term_to_regex(norm) + r"(?:\u200c?ها(?:ی|یی)?|ی|\u0650)?" + WB_R)
+        return re.compile(WB_L + _term_to_regex(norm) + WB_R)
+    return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(norm) + r"(?![A-Za-z0-9_])", re.I)
+
+
 def _approved_terms_regex(terms):
     """Compile a single regex matching any multi-word approved term longest-first."""
     multi = sorted({t.strip() for t in terms if len(t.split()) > 1}, key=len, reverse=True)
@@ -432,11 +442,16 @@ def _analyze(text, text_type, config=None):
             seen.setdefault(stem, m)
         for m in list(seen.values())[1:]:
             add("synonym_rotation", m, f"{m.group(0)} ({name})")
-    for bad, good in cfg.get("preferred_terms", {}).items():
+    pref_spans = []
+    for bad, good in sorted(cfg.get("preferred_terms", {}).items(), key=lambda kv: len(kv[0]), reverse=True):
         if _normalize_term(bad) in approved_norm:
             continue
-        rx = _term_pattern(bad)
+        rx = _preferred_term_pattern(bad)
         for m in rx.finditer(body):
+            s_idx, e_idx = m.start(), m.end()
+            if any(not (e_idx <= ps or s_idx >= pe) for ps, pe in pref_spans):
+                continue
+            pref_spans.append((s_idx, e_idx))
             add("preferred_term", m, f"{m.group(0)} -> {good}")
 
     hits.sort(key=lambda h: h["line"])
@@ -689,6 +704,11 @@ def self_test():
     pref_hit = lint_detail("ابتدا دیتابیس را بخوانید و کانفیگ را بسازید.", "procedural", config=net_cfg)
     assert [h["category"] for h in pref_hit].count("preferred_term") == 2, pref_hit
     assert all(h["severity"] == "error" and "->" in h["text"] for h in pref_hit if h["category"] == "preferred_term"), pref_hit
+
+    inflect_hits = lint_detail("پکت، پکت‌ها، پکت‌های مسیر و یک پکتی رسید.", "descriptive", config={"preferred_terms": {"پکت": "بسته"}})
+    assert [h["text"] for h in inflect_hits] == ["پکت -> بسته", "پکت‌ها -> بسته", "پکت‌های -> بسته", "پکتی -> بسته"], inflect_hits
+    plural_override = lint_detail("همهٔ پکت‌ها با سرعت رسیدند.", "descriptive", config={"preferred_terms": {"پکت": "بسته", "پکت‌ها": "بسته‌ها"}})
+    assert [h["text"] for h in plural_override] == ["پکت‌ها -> بسته‌ها"], plural_override
 
     hedge_allowed = lint("این تغییر ممکن است جلسه را قطع کند.", "descriptive", config=net_cfg)
     assert hedge_allowed["violations_total"] == 0, hedge_allowed
