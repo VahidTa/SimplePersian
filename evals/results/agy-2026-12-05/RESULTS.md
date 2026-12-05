@@ -1,10 +1,10 @@
 # Simple Persian API Benchmark Results
 
-## Documents (16 generations, average 91.7% fewer violations/100w)
+## Documents (16 generations, average 92.0% fewer violations/100w)
 
 | Model | n (base/skill) | Baseline viol/100w | Skill viol/100w | Reduction | Sent. len (base->skill) | Mean words (base->skill) | Output tok (base->skill) | Reasoning tok (base->skill) |
 |---|---|---:|---:|---:|---|---|---|---|
-| gemini-4-carbon-low | 8/8 | 2.52 | 0.21 | 91.7% | 19.4 -> 12.6 | 104.2 -> 116.6 | 260 -> 226 | 0 -> 0 |
+| gemini-4-carbon-low | 8/8 | 2.64 | 0.21 | 92.0% | 19.4 -> 12.6 | 104.2 -> 116.6 | 260 -> 226 | 0 -> 0 |
 
 ### Document violations by category (pooled across runs)
 
@@ -13,6 +13,7 @@
 | sentence_over_limit | 16 | 1 |
 | bureaucratic_verb | 1 | 0 |
 | semicolon | 1 | 0 |
+| orthography | 1 | 0 |
 | slop_word | 2 | 1 |
 | synonym_rotation | 1 | 0 |
 

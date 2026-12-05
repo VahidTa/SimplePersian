@@ -6,19 +6,19 @@
     "models": [
       {
         "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
-        "baseline_viol_per_100w": 2.44,
+        "baseline_viol_per_100w": 2.86,
         "baseline_mean_sentence": 15.2,
         "baseline_mean_words": 117.9,
         "baseline_output_tokens": 394,
         "baseline_reasoning_tokens": 138,
         "baseline_n": 8,
-        "skill_viol_per_100w": 0.54,
+        "skill_viol_per_100w": 0.91,
         "skill_mean_sentence": 11.2,
         "skill_mean_words": 69.0,
         "skill_output_tokens": 946,
         "skill_reasoning_tokens": 803,
         "skill_n": 8,
-        "reduction_pct": 77.9
+        "reduction_pct": 68.2
       }
     ],
     "categories": {
@@ -32,7 +32,7 @@
         "semicolon": 2,
         "em_dash": 0,
         "bad_abbrev": 0,
-        "orthography": 1,
+        "orthography": 5,
         "slop_word": 5,
         "trailing_condition": 0,
         "synonym_rotation": 3,
@@ -48,7 +48,7 @@
         "semicolon": 0,
         "em_dash": 0,
         "bad_abbrev": 0,
-        "orthography": 0,
+        "orthography": 2,
         "slop_word": 1,
         "trailing_condition": 0,
         "synonym_rotation": 0,

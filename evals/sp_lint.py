@@ -96,6 +96,11 @@ BROKEN_MI = re.compile(
     + WB_R
 )
 BROKEN_HA = re.compile(rf"[\u0621-\u065f\u066e-\u06d3\u06d5][ \t]+ها(?:ی|یی)?{WB_R}")
+BROKEN_BE_ADV = re.compile(
+    WB_L + r"به[ \t]+(?:صورت|عنوان|طور|درستی|محض|ویژه|تازگی|تنهایی|وضوح|دقت)" + WB_R
+)
+BROKEN_JABEJAYI = re.compile(WB_L + r"جابجا(?:یی)?" + WB_R)
+BROKEN_HE_YE = re.compile(r"ه\u200cی" + WB_R)
 
 SLOP_CORE_TERMS = [
     "به‌طور یکپارچه",
@@ -430,6 +435,14 @@ def _analyze(text, text_type, config=None):
         add("orthography", m)
     for m in BROKEN_HA.finditer(body):
         add("orthography", m)
+    for m in BROKEN_BE_ADV.finditer(body):
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("orthography", m)
+    for m in BROKEN_JABEJAYI.finditer(body):
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("orthography", m)
+    for m in BROKEN_HE_YE.finditer(body):
+        add("orthography", m)
     for m in SLOP.finditer(body):
         if _normalize_term(m.group(0)) not in allow_set:
             add("slop_word", m)
@@ -650,6 +663,8 @@ def self_test():
     assert lint("ابزار گواهی را تایید نمی‌کند. مطمئن شوید که فایل درست است.", "descriptive")["violations"]["synonym_rotation"] == 0
     assert lint("این فایل ها را بخوانید.", "descriptive")["violations"]["orthography"] == 1
     assert lint("هاست سرور را بررسی کنید.", "descriptive")["violations"]["orthography"] == 0
+    assert lint("این متن به صورت دقیق و به عنوان نمونه با جابجایی و نتیجه‌ی خوب است.", "descriptive")["violations"]["orthography"] == 4
+    assert lint("این متن به‌صورت دقیق و به‌عنوان نمونه با جابه‌جایی و نتیجهٔ خوب است.", "descriptive")["violations"]["orthography"] == 0
 
     assert has_persian("این یک متن فارسی است برای آزمایش.")
     assert not has_persian("This is pure English markdown without Persian prose.")

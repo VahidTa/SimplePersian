@@ -1,10 +1,10 @@
 # Simple Persian API Benchmark Results
 
-## Documents (16 generations, average 77.9% fewer violations/100w)
+## Documents (16 generations, average 68.2% fewer violations/100w)
 
 | Model | n (base/skill) | Baseline viol/100w | Skill viol/100w | Reduction | Sent. len (base->skill) | Mean words (base->skill) | Output tok (base->skill) | Reasoning tok (base->skill) |
 |---|---|---:|---:|---:|---|---|---|---|
-| nvidia/nemotron-3-ultra-550b-a55b:free | 8/8 | 2.44 | 0.54 | 77.9% | 15.2 -> 11.2 | 117.9 -> 69.0 | 394 -> 946 | 138 -> 803 |
+| nvidia/nemotron-3-ultra-550b-a55b:free | 8/8 | 2.86 | 0.91 | 68.2% | 15.2 -> 11.2 | 117.9 -> 69.0 | 394 -> 946 | 138 -> 803 |
 
 ### Document violations by category (pooled across runs)
 
@@ -15,7 +15,7 @@
 | hedging | 1 | 0 |
 | finglish_verb | 1 | 0 |
 | semicolon | 2 | 0 |
-| orthography | 1 | 0 |
+| orthography | 5 | 2 |
 | slop_word | 5 | 1 |
 | synonym_rotation | 3 | 0 |
 

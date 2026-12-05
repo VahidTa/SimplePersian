@@ -6,19 +6,19 @@
     "models": [
       {
         "model": "gemini-4-carbon-low",
-        "baseline_viol_per_100w": 3.53,
+        "baseline_viol_per_100w": 3.93,
         "baseline_mean_sentence": 19.3,
         "baseline_mean_words": 165.3,
         "baseline_output_tokens": 326,
         "baseline_reasoning_tokens": 0,
         "baseline_n": 6,
-        "skill_viol_per_100w": 0.21,
+        "skill_viol_per_100w": 0.75,
         "skill_mean_sentence": 15.3,
         "skill_mean_words": 156.5,
         "skill_output_tokens": 308,
         "skill_reasoning_tokens": 0,
         "skill_n": 6,
-        "reduction_pct": 94.1
+        "reduction_pct": 80.9
       }
     ],
     "categories": {
@@ -32,7 +32,7 @@
         "semicolon": 2,
         "em_dash": 0,
         "bad_abbrev": 0,
-        "orthography": 0,
+        "orthography": 4,
         "slop_word": 4,
         "trailing_condition": 0,
         "synonym_rotation": 1,
@@ -48,7 +48,7 @@
         "semicolon": 0,
         "em_dash": 0,
         "bad_abbrev": 0,
-        "orthography": 0,
+        "orthography": 5,
         "slop_word": 0,
         "trailing_condition": 0,
         "synonym_rotation": 0,

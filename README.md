@@ -92,20 +92,20 @@ Chat replies across 8 Persian developer questions (`prompts/system-prompt.md` ru
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | baseline | 8 | 489.8 | 42.5 | 5 | 255 | 59 | 113 | 432 | |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | skill | 8 | 135.9 | 11.5 | 0 | 5 | 0 | 0 | 5 | 98.8% |
 
-Documents across 8 Persian writing tasks (`skills/simple-persian/SKILL.md` as system prompt): 77.9%–91.7% fewer linter violations per 100 words.
+Documents across 8 Persian writing tasks (`skills/simple-persian/SKILL.md` as system prompt): 68.2%–92.0% fewer linter violations per 100 words.
 
 | Model | n | viol/100w (base->skill) | Reduction | Mean sent. len | Mean words | Output tok (base->skill) |
 |---|---:|---|---|---:|---|---|
-| `gemini-4-carbon-low` | 8/8 | 2.52 -> 0.21 | 91.7% | 19.4 -> 12.6 | 104.2 -> 116.6 | 260 -> 226 |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | 8/8 | 2.44 -> 0.54 | 77.9% | 15.2 -> 11.2 | 117.9 -> 69.0 | 394 -> 946 |
+| `gemini-4-carbon-low` | 8/8 | 2.64 -> 0.21 | 92.0% | 19.4 -> 12.6 | 104.2 -> 116.6 | 260 -> 226 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | 8/8 | 2.86 -> 0.91 | 68.2% | 15.2 -> 11.2 | 117.9 -> 69.0 | 394 -> 946 |
 
 ### Networking domain (BGP, MPLS, EVPN, and runbooks)
 
-We tested 8 Persian networking scenarios in [`evals/scenarios_networking.json`](evals/scenarios_networking.json) with `gemini-4-carbon-low` and [`networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json). Across 6 documents and runbooks, violations dropped 94.1% (`3.53 -> 0.21` per 100 words, with `0` errors).
+We tested 8 Persian networking scenarios in [`evals/scenarios_networking.json`](evals/scenarios_networking.json) with `gemini-4-carbon-low` and [`networking.simple-persian.json`](examples/dictionaries/networking.simple-persian.json). Across 6 documents and runbooks, violations dropped 80.9% (`3.93 -> 0.75` per 100 words). An independent Paknevis pass cut total prose edits by 59.7% overall and 80.4% on replies ([`PAKNEVIS.md`](evals/results/networking-2026-12-05/paknevis/PAKNEVIS.md)).
 
 | Suite | Metric (baseline -> skill) | Change | Notes |
 |---|---|---|---|
-| Documents (`n = 6/6`) | viol/100w: `3.53 -> 0.21` | `94.1%` fewer | `0` skill errors (`2` length warnings), words `165.3 -> 156.5`, sent. len `19.3 -> 15.3`, out tok `326 -> 308` |
+| Documents (`n = 6/6`) | viol/100w: `3.93 -> 0.75` | `80.9%` fewer | `5` skill ZWNJ hits, `2` length warnings, words `165.3 -> 156.5`, sent. len `19.3 -> 15.3`, out tok `326 -> 308` |
 | On-call replies (`n = 2/2`) | visible defects: `88 -> 5` | `94.3%` fewer | Words `814.5 -> 243.0`, sent. `36.5 -> 12.0`, bold `46 -> 0`, headers `11 -> 0`, bullets `31 -> 5`, em-dash `0 -> 0` |
 
 Scope and caveats: `gemini-4-carbon-low` ran via `agy -p` (`--disable-slash-commands` from `/tmp`), and `nvidia/nemotron-3-ultra-550b-a55b:free` ran via the OpenRouter API. On `gemini-4-carbon-low`, the 10 general and 5 networking reply bullets are numbered step lists allowed by the reply rule. On `nvidia/nemotron-3-ultra-550b-a55b:free`, chat replies dropped from `1452` to `536` completion tokens (`44.7s` to `12.3s`), while documents spent more `reasoning_tokens` (`138` to `803`). Run `evals/run_api_bench.py` to test more models, or set `SIMPLE_PERSIAN_COMPACT=1` on `SessionStart` for the short summary prompt.

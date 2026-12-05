@@ -6,7 +6,7 @@
     "models": [
       {
         "model": "gemini-4-carbon-low",
-        "baseline_viol_per_100w": 2.52,
+        "baseline_viol_per_100w": 2.64,
         "baseline_mean_sentence": 19.4,
         "baseline_mean_words": 104.2,
         "baseline_output_tokens": 260,
@@ -18,7 +18,7 @@
         "skill_output_tokens": 226,
         "skill_reasoning_tokens": 0,
         "skill_n": 8,
-        "reduction_pct": 91.7
+        "reduction_pct": 92.0
       }
     ],
     "categories": {
@@ -32,7 +32,7 @@
         "semicolon": 1,
         "em_dash": 0,
         "bad_abbrev": 0,
-        "orthography": 0,
+        "orthography": 1,
         "slop_word": 2,
         "trailing_condition": 0,
         "synonym_rotation": 1,
