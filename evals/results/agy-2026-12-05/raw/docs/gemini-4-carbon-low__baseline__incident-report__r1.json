@@ -1,0 +1,38 @@
+{
+  "text": "**برطرف شد: افزایش نرخ خطای HTTP 502 در سرویس API**\n\nمیان ساعت ۱۴:۰۲ تا ۱۴:۳۱ به وقت جهانی (UTC)، اختلالی در عملکرد سرویس API رخ داد که در جریان آن حدود ۱۲ درصد از درخواست‌های دریافتی با کد خطای HTTP 502 روبه‌رو شدند. بررسی‌های فنی نشان داد که این مشکل پس از یک استقرار نرم‌افزاری جدید آغاز شد که در آن مرحلهٔ گرم‌سازی کش (Cache Warmup) به‌طور ناخواسته حذف شده بود و فشار ناگهانی به سرورهای پشتیبان وارد کرد. تیم فنی در ساعت ۱۴:۲۷ این استقرار را به نسخهٔ پیشین بازگرداند و تا ساعت ۱۴:۳۱ نرخ خطا به سطح عادی بازگشت و سرویس کاملاً پایدار شد. از اختلال پیش‌آمده پوزش می‌خواهیم.\n",
+  "prompt_tokens": 10945,
+  "completion_tokens": 191,
+  "reasoning_tokens": 0,
+  "total_tokens": 11136,
+  "cost": null,
+  "duration_ms": 5100,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "incident-report",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 111,
+    "sentences": 5,
+    "mean_sentence_words": 22.2,
+    "longest_sentence_words": 41,
+    "violations": {
+      "sentence_over_limit": 3,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 3,
+    "violations_per_100w": 2.7
+  }
+}

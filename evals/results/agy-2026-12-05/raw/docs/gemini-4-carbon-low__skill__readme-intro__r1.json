@@ -1,0 +1,38 @@
+{
+  "text": "ابزار خط فرمان `sqlpipe` جدول‌های Postgres را با فضای ذخیره‌سازی S3 همگام می‌کند. این ابزار ردیف‌های هر جدول را می‌خواند و در قالب فایل‌های Parquet ذخیره می‌کند. قالب Parquet یک ساختار ستونی برای ذخیره‌سازی داده است. ابزار در اجرای نخست تمام ردیف‌های جدول را به S3 انتقال می‌دهد. در اجراهای بعدی، `sqlpipe` فقط ردیف‌های جدید یا تغییریافته را می‌فرستد. این روش بار شبکه و فشار خواندن روی پایگاه‌داده را کم می‌کند.\n\nشما `sqlpipe` را از خط فرمان یا زمان‌بند سامانه اجرا می‌کنید. این ابزار به سرویس پس‌زمینه یا کارگزار میانی نیاز ندارد. شما نشانی اتصال Postgres، نام سطل S3 و فهرست جدول‌ها را در یک فایل پیکربندی می‌نویسید. اگر انتقال داده قطع شود، اجرای بعدی کار را از آخرین نقطهٔ ثبت‌شده ادامه می‌دهد. این سازوکار از ساخت فایل‌های ناقص یا تکراری در مقصد جلوگیری می‌کند.\n",
+  "prompt_tokens": 13827,
+  "completion_tokens": 226,
+  "reasoning_tokens": 0,
+  "total_tokens": 14053,
+  "cost": null,
+  "duration_ms": 6140,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "readme-intro",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 135,
+    "sentences": 11,
+    "mean_sentence_words": 12.3,
+    "longest_sentence_words": 16,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "limits": {
+    "procedural": 20,
+    "descriptive": 25
+  },
+  "approved_terms": [
+    "BGP",
+    "Route Reflector",
+    "Next Hop",
+    "Route Distinguisher",
+    "Route Target",
+    "Prefix",
+    "Peering",
+    "AS",
+    "VRF",
+    "MPLS",
+    "ECMP",
+    "TTL"
+  ],
+  "preferred_terms": {
+    "کانفیگ": "پیکربندی",
+    "پکت": "بسته",
+    "پکت‌ها": "بسته‌ها",
+    "سوئیچ": "سوییچ",
+    "ارور": "خطا"
+  },
+  "allow_words": [
+    "ممکن است"
+  ],
+  "severities": {
+    "sentence_over_limit": "warning",
+    "hedging": "warning"
+  }
+}

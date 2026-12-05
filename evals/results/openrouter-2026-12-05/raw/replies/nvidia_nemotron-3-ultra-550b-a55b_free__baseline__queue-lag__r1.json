@@ -1,0 +1,29 @@
+{
+  "text": "**پاسخ کوتاه: «بستگی دارد»، اما معمولاً **علامت هشدار (Warning) یا بحران (Critical) است**، نه یک حالت نرمال.**\n\n رسیدن `consumer lag` به ۲ میلیون یعنی **۲ میلیون پیام در صف (Topic/Partition) مانده‌اند که هنوز توسط Consumer پردازش نشده‌اند.** آیا این «بد» است، به سه عامل کلیدی بستگی دارد:\n\n---\n\n### ۱. contexto: این عدد برای شما چقدر است؟ (Throughput vs. Lag)\n*   **اگر Throughput شما ۱۰ پیام در ثانیه است:** ۲ میلیون پیام ≈ **۵۵ ساعت (بیش از ۲ روز) تاخیر**. 🔴 **بحران است.**\n*   **اگر Throughput شما ۱۰۰,۰۰۰ پیام در ثانیه است:** ۲ میلیون پیام ≈ **۲۰ ثانیه تاخیر**. 🟢 **احتمالا نرمال است (Burst موقت).**\n*   **قاعده کلی:** `Lag / Consumer Throughput (msg/sec) = زمان برسی 메시ج‌ها (ثانیه)`. اگر این زمان بیشتر از **SLA/انتظار کاربری** شما است، بد است.\n\n---\n\n### ۲. برای کاربران (End-Users) چه معنایی دارد؟ (Impact)\n\n| سناریو | تأثیر بر کاربر |\n| :--- | :--- |\n| **Real-time / Near Real-time** (Dashboards، اعلان‌ها، چت، سنسورهای IoT، Fraud Detection) | **داده‌های قدیمی می‌بینند.** داشبورد آپدیت نمی‌شود، اعلان با تاخیر ساعت‌ها می‌رسد، تصمیم‌گیری بر اساس داده‌های منسوخ انجام می‌شود. |\n| **Async / Background Jobs** (إیمیلارسال، گزارش‌گیری شبانه، بک‌آپ، لاگ‌انالیز) | **معمولاً مشکلی نیست.** تا زمانی که قبل از ددلاین (مثلاً صبح فردا) تمام شود، کاربر متوجه نمی‌شود. |\n| **Event Sourcing / CQRS / Microservices Sync** | **Inconsistency (ناسازگاری) داده‌ها.** سرویس‌های_downstream_ حالت قدیمی دارند. مثلاً موجودی انبار آپدیت نشده، سبد خرید همگام‌سازی نشده، یا احراز هویت با توکن منقضی کار می‌کند. |\n| **Idempotency / Duplicate Risk** | اگر Consumer Crash کند و Offset Commit نشده باشد، پس از Restart **پیام‌های تکراری** پردازش می‌شوند (اگر Idempotent نباشد). |\n\n---\n\n### ۳. چرا این اتفاق افتاده؟ (Root Causes رایج)\n\n1.  **Consumer Down / Slow:**\n    *   پد مقیاس (Scale down) شده (K8s HPA کار نکرده).\n    *   CrashLoopBackOff در Kubernetes.\n    *   GC Pause طولانی (JVM tuning).\n    *   Deadlock / Thread Pool Exhaustion در کد Consumer.\n2.  **Downstream Dependency Slow:**\n    *   دیتابیس (Postgres/MySQL) قفل شده یا کند است.\n    *   API خارجی (Third-party) Timeout می‌دهد.\n    *   Redis / Elasticsearch در حالت 압박 (Pressure) است.\n3.  **Producer Burst (Traffic Spike):**\n    *   کمپین بازاریابی، Black Friday، یا باج رنسومویر (!) ترافیک ناگهانی ایجاد کرده.\n    *   Producer تعداد Partition ها را افزایش داده اما Consumer ریبیلنس نشده/نمی‌تواند مقیاس یابد.\n4.  **Rebalancing Storm:**\n    *   Consumer‌ها مدام Join/Leave می‌کنند (Heartbeat miss، `max.poll.interval.ms` کم)، باعث Stop-the-world می‌شوند.\n5.  **Serialization / Deserialization Error (Poison Pill):**\n    *   یک پیام خراب (Corrupt Schema) باعث می‌شود Consumer مدام کرش کند و Offset Commit نشود (Lag ثابت می‌ماند روی آن Partition).\n\n---\n\n### ۴. اقدامات فوری (Runbook / Checklist)\n\n#### الف) بررسی سلامت Consumer (Highest Priority)\n```bash\n# 1. آیا Consumer زنده است؟\nkubectl get pods -l app=your-consumer\n# لاگ‌ها را چک کن: Crash؟ OOMKilled؟ Rebalance log؟\n\n# 2. Consumer Lag به تفکیک Partition\nkafka-consumer-groups.sh --bootstrap-server <broker> --group <group-id> --describe\n# آیا Lag روی یک Partition خاص است (Poison Pill / Skew) یا همه Partition ها؟\n```\n\n#### ب) محاسبه زمان تخمینی برسی (Catch-up Time)\n```text\nCatch-up Time (sec) = Current_Lag / (Current_Consume_Rate - Current_Produce_Rate)\n```\n*   اگر `Consume_Rate <= Produce_Rate` -> **لگ به طور مداوم افزایش می‌یابد (Unbounded).** باید Consumer Scale کنید یا Producer Throttle کنید.\n\n#### ج) اسکالینگ (Scaling) - اگر ممکن است\n*   **افزایش تعداد Consumer Instances:** تا حد تعداد Partition ها (بیشتر از Partition بی‌فایده است).\n*   **افزایش `fetch.max.bytes` / `max.poll.records`** (با احتیاط، حافظه را چک کنید).\n*   **Parallellism در کد:** اگر پردازش CPU-Bound است -> Thread Pool بیشتر. اگر IO-Bound است -> Async/Reactive.\n\n#### د) مقابله با Poison Pill (اگر Lag روی ۱ Partition گیر کرده)\n*   Skip پیام خراب: `Seek` به Offset بعدی (یا DLQ - Dead Letter Queue).\n*   ابزارهایی مثل `kafka-consumer-groups.sh --reset-offsets` یا کد مدیریت خطا در `@KafkaListener`.\n\n#### ه) Throttle Producer (Last Resort)\n*   اگر Consumer هیچ راهی برای مقیاس‌سازی ندارد (محدودیت دیتابیس، لایسنس API خارجی)، باید از سمت Producer `quota` بگذارید یا Topic را Pause کنید تا Consumer نفس بکشد.\n\n---\n\n### ۵. مانیتورینگ و هشداردهی (Prevention برای دفعه بعد)\n\n**آلرم‌های حیاتی که باید در Grafana/Datadog/Prometheus داشته باشید:**\n1.  **`kafka_consumergroup_lag > Threshold`** (Threshold = `Max_Allowed_Latency_Seconds * Expected_Throughput`).\n2.  **`kafka_consumergroup_lag_increasing_for_5m`** (روند صعودی مداوم).\n3.  **`consumer_fetch_rate < produce_rate`** (Consumer کندتر از Producer است).\n4.  **`consumer_records_lag_max` به تفکیک Partition** (تشخیص Skew/Poison Pill).\n5.  **Consumer Group `members.count` < Expected_Count** (Pod Down/Rebalance).\n\n---\n\n### جمع‌بندی برای گزارش به مدیر/تیم:\n\n> **«Consumer Lag به ۲ میلیون رسیده است. با Throughput فعلی ~X msg/s، این معادل Y دقیقه/ساعت تاخیر در پردازش است. تأثیر بر کاربر: [Real-time dashboard stale / Email delay / Data inconsistency]. ریشه‌یابی: [Consumer Down / DB Bottleneck / Traffic Spike]. اقدام: [Scale Pods / Fix DB Index / Skip Poison Pill / Throttle Producer]. ETA برای Catch-up: Z دقیقه.»**",
+  "prompt_tokens": 48,
+  "completion_tokens": 1709,
+  "reasoning_tokens": 66,
+  "total_tokens": 1757,
+  "cost": 0,
+  "duration_ms": 56323,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "queue-lag",
+  "run": 1,
+  "score": {
+    "sentences": 64,
+    "em_dash": 2,
+    "bold_spans": 35,
+    "headers": 11,
+    "bullets": 31,
+    "colloquial": 0,
+    "words": 645,
+    "visible_total": 79,
+    "opener": false,
+    "closer": false,
+    "slop_word": 1,
+    "bureaucratic_verb": 1,
+    "viol_per_100w": 1.19
+  }
+}

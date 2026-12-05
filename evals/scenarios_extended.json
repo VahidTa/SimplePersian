@@ -1,0 +1,98 @@
+[
+  {
+    "id": "api-auth-doc",
+    "domain": "api-docs",
+    "type": "descriptive",
+    "prompt": "بخش احراز هویت (Authentication) برای مستندات یک API پرداخت را به فارسی (حدود ۱۲۰ واژه) بنویسید: هدر `Authorization: Bearer <token>`، زمان انقضای ۱۵ دقیقه‌ای توکن دسترسی، و کد وضعیت 401 هنگام انقضا. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "api-pagination-guide",
+    "domain": "api-docs",
+    "type": "procedural",
+    "prompt": "راهنمای صفحه‌بندی (Pagination) بر پایهٔ cursor در نقطهٔ پایانی `GET /v2/events` را به فارسی (حدود ۱۲۰ واژه) بنویسید: استفاده از پارامتر `limit` (بیشینه ۱۰۰) و فرستادن مقدار `next_cursor` تا زمانی که `has_more` برابر false شود. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-bgp-peering",
+    "domain": "networking",
+    "type": "procedural",
+    "prompt": "دستورالعمل راه‌اندازی یک نشست BGP Peering میان روتر لبه و Route Reflector را به فارسی (حدود ۱۳۰ واژه) بنویسید: تنظیم شمارهٔ AS، نشانی Next Hop، پذیرش Prefixهای VRF و بررسی برقراری نشست با `show bgp summary`. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-mpls-rr",
+    "domain": "networking",
+    "type": "descriptive",
+    "prompt": "نقش Route Distinguisher و Route Target را در جداسازی جدول‌های مسیریابی VRF روی شبکهٔ MPLS به فارسی (حدود ۱۲۰ واژه) توضیح بدهید. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "install-systemd-service",
+    "domain": "installation",
+    "type": "procedural",
+    "prompt": "مراحل نصب باینری `metrics-agent` روی اوبونتو با systemd را به فارسی (حدود ۱۳۰ واژه) بنویسید: بارگیری نسخهٔ v1.4، کپی به `/usr/local/bin/`، ساخت فایل سرویس در `/etc/systemd/system/metrics-agent.service` و فعال‌سازی با `systemctl enable --now`. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "install-helm-operator",
+    "domain": "installation",
+    "type": "procedural",
+    "prompt": "راهنمای نصب عملگر PostgreSQL روی Kubernetes با Helm را به فارسی (حدود ۱۳۰ واژه) بنویسید: افزودن مخزن، به‌روزرسانی فهرست چارت‌ها، و اجرای `helm upgrade --install` در فضای نام `db-system` با فایل `values.yaml`. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "troubleshoot-bgp-flap",
+    "domain": "troubleshooting",
+    "type": "procedural",
+    "prompt": "راهنمای عیب‌یابی ناپایداری (flap) نشست BGP به دلیل ناهماهنگی تایمر Keepalive و Hold Time یا بسته شدن پورت TCP 179 را به فارسی (حدود ۱۳۰ واژه) بنویسید. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "troubleshoot-pg-deadlock",
+    "domain": "troubleshooting",
+    "type": "procedural",
+    "prompt": "راهنمای عیب‌یابی بن‌بست (Deadlock) تراکنش‌ها در PostgreSQL را به فارسی (حدود ۱۳۰ واژه) بنویسید: بررسی دیدگاه `pg_stat_activity`، خواندن گزارش `deadlock detected` در فایل لاگ، و یکسان‌سازی ترتیب قفل جدول‌ها در کد. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "error-http-429",
+    "domain": "error-messages",
+    "type": "procedural",
+    "prompt": "متن پیام خطا و اقدام بعدی برای وضعیت HTTP 429 هنگام عبور از محدودیت نرخ (Rate Limit) صد درخواست در دقیقه را به فارسی در سه تا پنج خط بنویسید، با اشاره به خواندن هدر `Retry-After`. فقط متن پیام را برگردانید."
+  },
+  {
+    "id": "error-pg-wal-full",
+    "domain": "error-messages",
+    "type": "procedural",
+    "prompt": "متن پیام خطای عملیاتی را بنویسید که هنگام پر شدن دیسک مسیر `pg_wal` و توقف نوشتن در PostgreSQL نمایش داده می‌شود و راه‌حل فوری بررسی replication slot عقب‌مانده را می‌گوید. سه تا پنج خط به فارسی. فقط متن پیام را برگردانید."
+  },
+  {
+    "id": "incident-bgp-leak",
+    "domain": "incident-reports",
+    "type": "descriptive",
+    "prompt": "یک گزارش رویداد به فارسی (حدود ۱۲۰ واژه) بنویسید: در تاریخ 2026-11-28 میان ساعت 08:10 تا 08:29 UTC، اعمال فیلتر اشتباه روی Route Reflector باعث اعلام نادرست ۴۲ Prefix شد و ۳۵ درصد ترافیک اروپا از دست رفت؛ در 08:25 سیاست پیشین برگشت و نشست‌ها با `soft-reconfiguration` بازیابی شدند. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "incident-dnssec-outage",
+    "domain": "incident-reports",
+    "type": "descriptive",
+    "prompt": "یک گزارش رویداد عمومی به فارسی (حدود ۱۲۰ واژه) بنویسید: منقضی شدن کلید ZSK در DNSSEC دامنهٔ `api.example.ir` میان ساعت 03:00 تا 03:42 UTC باعث شکست SERVFAIL در حل نام برای کاربران شد؛ پس از انتشار کلید جدید و پاک‌سازی کش، سرویس به حالت عادی برگشت. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "explain-eventual-consistency",
+    "domain": "technical-explanations",
+    "type": "descriptive",
+    "prompt": "سازگاری نهایی (Eventual Consistency) در سامانه‌های توزیع‌شده و تفاوت آن با سازگاری قوی (Strong Consistency) را در حدود ۱۲۰ واژه به فارسی ساده با یک مثال عملی از همانندسازی خواندن توضیح بدهید. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "explain-tls-handshake",
+    "domain": "technical-explanations",
+    "type": "descriptive",
+    "prompt": "فرایند دست‌تکان TLS 1.3 (توافق کلید، بررسی گواهی سرور، و تبادل در یک رفت‌وبرگشت RTT) را در حدود ۱۲۰ واژه به فارسی روشن توضیح بدهید. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "conv-migration-pr",
+    "domain": "conversational",
+    "type": "reply",
+    "prompt": "مهاجرت دیتابیس ما یک ایندکس بزرگ را بدون `CONCURRENTLY` روی جدول ۵۰ میلیونی می‌سازد. اگر این PR را روی پروداکشن مرج کنیم چه اتفاقی می‌افتد و راه‌حل چیست؟"
+  },
+  {
+    "id": "conv-redis-evictions",
+    "domain": "conversational",
+    "type": "reply",
+    "prompt": "مانیتورینگ نشان می‌دهد نرخ `evicted_keys` در Redis ناگهان بالا رفته و خطاهای ورود کاربران بیشتر شده است. مشکل از کجاست و اول چه کار کنم؟"
+  }
+]

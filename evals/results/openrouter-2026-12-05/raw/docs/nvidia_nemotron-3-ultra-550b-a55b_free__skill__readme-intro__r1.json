@@ -1,0 +1,38 @@
+{
+  "text": "sqlpipe ابزاری خط فرمان است که جداول Postgres را به فایل‌های Parquet در S3 همگام می‌کند. این ابزار داده‌ها را از پایگاه‌داده خوانده و به فرمت ستونی Apache Parquet تبدیل می‌کند. سپس فایل‌ها را در سطل S3 مشخص شده ذخیره می‌کند. فرآیند انتقال از طریق کتابخانه Apache Arrow مدیریت می‌شود تا سازگاری نوع داده حفظ شود. ابزار برای خط لوله‌های داده و بایگانی تاریخی مناسب است.\n\nsqlpipe دو حالت اجرا دارد: همگام‌سازی یک‌باره و همگام‌سازی تدریجی بر اساس ستون زمان. ابزار از پرچم‌های خط فرمان و فایل پیکربندی YAML برای تنظیم اتصال، مسیر مقصد و فیلتر ردیف‌ها پشتیبانی می‌کند. لاگ‌های پیشرفت و خطا در کنسول نمایش داده می‌شوند. پیکربندی شامل نشانه‌های AWS و منطقه سطل است.",
+  "prompt_tokens": 3024,
+  "completion_tokens": 1420,
+  "reasoning_tokens": 1217,
+  "total_tokens": 4444,
+  "cost": 0,
+  "duration_ms": 27936,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "readme-intro",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 116,
+    "sentences": 10,
+    "mean_sentence_words": 11.6,
+    "longest_sentence_words": 19,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

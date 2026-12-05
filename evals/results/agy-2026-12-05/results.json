@@ -1,0 +1,106 @@
+{
+  "generated": "2026-12-05",
+  "docs": {
+    "runs": 16,
+    "max_reasoning_tokens": 0,
+    "models": [
+      {
+        "model": "gemini-4-carbon-low",
+        "baseline_viol_per_100w": 2.52,
+        "baseline_mean_sentence": 19.4,
+        "baseline_mean_words": 104.2,
+        "baseline_output_tokens": 260,
+        "baseline_reasoning_tokens": 0,
+        "baseline_n": 8,
+        "skill_viol_per_100w": 0.21,
+        "skill_mean_sentence": 12.6,
+        "skill_mean_words": 116.6,
+        "skill_output_tokens": 226,
+        "skill_reasoning_tokens": 0,
+        "skill_n": 8,
+        "reduction_pct": 91.7
+      }
+    ],
+    "categories": {
+      "baseline": {
+        "sentence_over_limit": 16,
+        "colloquial": 0,
+        "bureaucratic_verb": 1,
+        "banned_modal": 0,
+        "hedging": 0,
+        "finglish_verb": 0,
+        "semicolon": 1,
+        "em_dash": 0,
+        "bad_abbrev": 0,
+        "orthography": 0,
+        "slop_word": 2,
+        "trailing_condition": 0,
+        "synonym_rotation": 1,
+        "preferred_term": 0
+      },
+      "skill": {
+        "sentence_over_limit": 1,
+        "colloquial": 0,
+        "bureaucratic_verb": 0,
+        "banned_modal": 0,
+        "hedging": 0,
+        "finglish_verb": 0,
+        "semicolon": 0,
+        "em_dash": 0,
+        "bad_abbrev": 0,
+        "orthography": 0,
+        "slop_word": 1,
+        "trailing_condition": 0,
+        "synonym_rotation": 0,
+        "preferred_term": 0
+      }
+    }
+  },
+  "replies": {
+    "runs": 16,
+    "models": [
+      {
+        "model": "gemini-4-carbon-low",
+        "baseline_visible_total": 210,
+        "skill_visible_total": 10,
+        "visible_reduction_pct": 95.2
+      }
+    ],
+    "rows": [
+      {
+        "model": "gemini-4-carbon-low",
+        "condition": "baseline",
+        "n": 8,
+        "words": 465.6,
+        "sentences": 25.5,
+        "em_dash": 1,
+        "bold_spans": 105,
+        "headers": 37,
+        "bullets": 67,
+        "colloquial": 0,
+        "bureaucratic": 3,
+        "slop": 2,
+        "openers": 0,
+        "closers": 0,
+        "visible_total": 210
+      },
+      {
+        "model": "gemini-4-carbon-low",
+        "condition": "skill",
+        "n": 8,
+        "words": 217.0,
+        "sentences": 11.4,
+        "em_dash": 0,
+        "bold_spans": 0,
+        "headers": 0,
+        "bullets": 10,
+        "colloquial": 0,
+        "bureaucratic": 0,
+        "slop": 1,
+        "openers": 0,
+        "closers": 0,
+        "visible_total": 10
+      }
+    ]
+  }
+}

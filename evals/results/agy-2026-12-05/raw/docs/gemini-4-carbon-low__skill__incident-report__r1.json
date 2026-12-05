@@ -1,0 +1,38 @@
+{
+  "text": "## خطای موقت در درخواست‌های API\n\nمیان ساعت 14:02 تا 14:31 UTC، ۱۲ درصد از درخواست‌های API با کد خطای HTTP 502 شکست خوردند. بقیهٔ درخواست‌ها در این بازهٔ زمانی بدون خطا پاسخ گرفتند. هم‌اکنون سرویس به وضعیت عادی برگشته است و همهٔ درخواست‌ها پاسخ درست می‌گیرند.\n\nما در ساعت 14:02 UTC نسخهٔ تازه‌ای از سرویس را مستقر کردیم. این استقرار مرحلهٔ گرم‌سازی حافظهٔ نهان را حذف کرد. گرم‌سازی حافظهٔ نهان داده‌های پرکاربرد را پیش از دریافت ترافیک آماده می‌کند. بدون این مرحله، سرویس در زمان پاسخ‌گویی به بخشی از درخواست‌ها خطا داد.\n\nتیم عملیات در ساعت 14:27 UTC استقرار را به نسخهٔ قبلی برگرداند. پس از آن، حافظهٔ نهان دوباره پر شد و خطاها در ساعت 14:31 UTC پایان یافتند.\n",
+  "prompt_tokens": 13848,
+  "completion_tokens": 228,
+  "reasoning_tokens": 0,
+  "total_tokens": 14076,
+  "cost": null,
+  "duration_ms": 5266,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "incident-report",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 115,
+    "sentences": 9,
+    "mean_sentence_words": 12.8,
+    "longest_sentence_words": 18,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 1,
+    "violations_per_100w": 0.87
+  }
+}

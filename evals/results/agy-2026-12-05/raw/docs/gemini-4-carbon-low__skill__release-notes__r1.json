@@ -1,0 +1,38 @@
+{
+  "text": "# یادداشت انتشار نسخهٔ v2.0 ابزار sqlpipe\n\n## تغییر ناسازگار در مسیر کاربران\n\nتغییر ناسازگار کدهای موجود را از کار می‌اندازد. ابزار sqlpipe در مسیر `/v2/users` دیگر فیلد `name` را برنمی‌گرداند. پاسخ این مسیر اکنون دو فیلد جداگانهٔ `first_name` و `last_name` دارد. پیش از ارتقا به نسخهٔ v2.0، کدهای خوانندهٔ مسیر `/v2/users` را با این دو فیلد هماهنگ کنید. اگر این کدها را تغییر ندهید، درخواست‌های شما به این مسیر خطا می‌دهند.\n\n## ویژگی‌ها و بهبود عملکرد\n\nنسخهٔ v2.0 پرچم `--incremental` را به خط فرمان sqlpipe اضافه می‌کند. با این پرچم شما فقط ردیف‌های جدید را پس از آخرین اجرا منتقل می‌کنید. همچنین، ابزار sqlpipe اکنون فایل‌های Parquet را ۴۰ درصد سریع‌تر از نسخهٔ پیشین می‌نویسد. این تغییر سرعت در خروجی Parquet به‌صورت خودکار کار می‌کند و به تنظیمات جدید نیاز ندارد.\n",
+  "prompt_tokens": 13850,
+  "completion_tokens": 245,
+  "reasoning_tokens": 0,
+  "total_tokens": 14095,
+  "cost": null,
+  "duration_ms": 6982,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "release-notes",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 114,
+    "sentences": 9,
+    "mean_sentence_words": 12.7,
+    "longest_sentence_words": 17,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

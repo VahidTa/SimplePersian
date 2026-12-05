@@ -88,13 +88,23 @@ def post_tool_use(event):
         return 0
     if not lint.has_persian(text, min_chars=15):
         return 0
-    report = lint.lint(text, "descriptive")
+    cfg = None
+    cfg_path = lint.find_config(target)
+    if cfg_path is not None:
+        try:
+            cfg = lint.load_config(cfg_path)
+        except Exception:  # noqa: BLE001
+            cfg = None
+    report = lint.lint(text, "descriptive", config=cfg)
     if not report["violations_total"]:
         return 0
-    detail = lint.lint_detail(text, "descriptive")
-    lines = [f"simple-persian: {target.name} has {report['violations_total']} Simple Persian violations."]
+    detail = lint.lint_detail(text, "descriptive", config=cfg)
+    lines = [
+        f"simple-persian: {target.name} has {report['violations_total']} Simple Persian violations "
+        f"({report['errors_total']} error(s), {report['warnings_total']} warning(s))."
+    ]
     for h in detail[:MAX_HOOK_HITS]:
-        lines.append(f"  line {h['line']}, {h['category']}: {h['text']}")
+        lines.append(f"  line {h['line']}, {h['category']}: {h['text']} [{h['severity']}]")
     if len(detail) > MAX_HOOK_HITS:
         lines.append(f"  and {len(detail) - MAX_HOOK_HITS} more hit(s).")
     lines.append("Fix these hits in the file you just wrote, then continue.")

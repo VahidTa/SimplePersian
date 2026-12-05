@@ -1,0 +1,38 @@
+{
+  "text": "## شروع کار\n\nابزار خط فرمان `sqlpipe` به شما امکان می‌دهد داده‌ها را به‌سادگی میان پایگاه‌های داده مختلف جابه‌جا کنید. در این راهنما، مراحل نصب، پیکربندی و نخستین اجرای آن را مرور می‌کنیم.\n\n### ۱. نصب\nبرای نصب آخرین نسخه `sqlpipe`، دستور زیر را در ترمینال اجرا کنید:\n\n```sh\ncurl -sSL https://get.sqlpipe.dev | sh\n```\n\nاین اسکریپت فایل اجرایی متناسب با سیستم‌عامل شما را دریافت و در مسیر پیش‌فرض نصب می‌کند.\n\n### ۲. پیکربندی\nدر پوشه پروژه خود، یک فایل با نام `sqlpipe.yaml` بسازید و مشخصات پایگاه داده مبدأ، مقصد و کوئری مورد نظر را در آن تعریف کنید:\n\n```yaml\nsource:\n  type: postgres\n  dsn: postgres://user:pass@localhost:5432/source_db\n\ntarget:\n  type: sqlite\n  dsn: ./output.db\n  table: users\n\nquery: SELECT id, name, email FROM users WHERE active = true;\n```\n\n### ۳. نخستین اجرا\nپس از ذخیره تنظیمات، خط لوله انتقال داده را با دستور زیر اجرا کنید:\n\n```sh\nsqlpipe run --config sqlpipe.yaml\n```\n\nپس از اجرای این دستور، `sqlpipe` به مبدأ متصل می‌شود، داده‌ها را واکشی می‌کند و آن‌ها را در جدول مقصد می‌نویسد.\n",
+  "prompt_tokens": 10931,
+  "completion_tokens": 320,
+  "reasoning_tokens": 0,
+  "total_tokens": 11251,
+  "cost": null,
+  "duration_ms": 6869,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "getting-started",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 119,
+    "sentences": 7,
+    "mean_sentence_words": 17.0,
+    "longest_sentence_words": 25,
+    "violations": {
+      "sentence_over_limit": 2,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 1
+    },
+    "violations_total": 4,
+    "violations_per_100w": 3.36
+  }
+}

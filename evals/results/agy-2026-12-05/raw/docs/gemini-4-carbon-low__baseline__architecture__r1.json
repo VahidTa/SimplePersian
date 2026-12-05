@@ -1,0 +1,38 @@
+{
+  "text": "معماری `sqlpipe` بر پایه یک خط لوله جریانی و سه‌مرحله‌ای طراحی شده است تا داده‌ها را با بهره‌وری بالا و مصرف حافظه کنترل‌شده از پایگاه‌داده رابطه‌ای به فضای ذخیره‌سازی ابری منتقل کند. در مرحله نخست، «فرایند خواننده» با اتصال به پایگاه‌داده Postgres، رکوردها را به‌صورت دسته‌دسته (Batch) و از طریق مکان‌نما واکشی می‌کند تا از سرریز حافظه جلوگیری شود. در مرحله دوم، این دسته‌ها به «مبدل» تحویل داده می‌شوند؛ این بخش نگاشت انواع داده را انجام داده و رکوردهای سطری را در حافظه به ساختار ستونی، فشرده و بهینه‌شده گروه‌های ردیف (Row Groups) در قالب Parquet تبدیل می‌کند. در گام پایانی، «بارگذار» قطعه‌های تولیدشده را تحویل گرفته و با بهره‌گیری از قابلیت بارگذاری چندبخشی (Multipart Upload) به مخزن S3 ارسال می‌نماید. این بخش مجهز به سازوکار تلاش دوباره هوشمند است تا در برابر نوسانات شبکه مقاوم بوده و انتقال کامل و مطمئن داده‌ها را تضمین کند.\n",
+  "prompt_tokens": 10935,
+  "completion_tokens": 261,
+  "reasoning_tokens": 0,
+  "total_tokens": 11196,
+  "cost": null,
+  "duration_ms": 6993,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "architecture",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 146,
+    "sentences": 5,
+    "mean_sentence_words": 29.2,
+    "longest_sentence_words": 39,
+    "violations": {
+      "sentence_over_limit": 3,
+      "colloquial": 0,
+      "bureaucratic_verb": 1,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 1,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 5,
+    "violations_per_100w": 3.42
+  }
+}

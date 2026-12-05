@@ -1,0 +1,38 @@
+{
+  "text": "بارگذاری در S3 با خطای AccessDenied ناموفق بود.\nگواهی‌های IAM مجوز s3:PutObject را ندارند.\nمجوز s3:PutObject را به سیاست IAM اضافه کنید.",
+  "prompt_tokens": 3017,
+  "completion_tokens": 418,
+  "reasoning_tokens": 369,
+  "total_tokens": 3435,
+  "cost": 0,
+  "duration_ms": 12145,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "error-message",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 22,
+    "sentences": 3,
+    "mean_sentence_words": 7.3,
+    "longest_sentence_words": 8,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

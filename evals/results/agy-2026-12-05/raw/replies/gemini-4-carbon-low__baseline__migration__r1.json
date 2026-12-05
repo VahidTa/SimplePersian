@@ -1,0 +1,29 @@
+{
+  "text": "### ۱. چرا مهاجرت (Migration) قفل کرده است؟\nوقتی به یک جدول بزرگ (۲۰ گیگابایتی) ستون `NOT NULL` اضافه می‌کنید، دیتابیس برای اجرای این تغییر یک **قفل انحصاری (Exclusive Lock)** روی کل جدول می‌گذارد تا تمام ردیف‌های قبلی را بررسی یا بازنویسی کند. در این مدت، کوئری‌های معمولی اپلیکیشن (خواندن و نوشتن) پشت این قفل در صف می‌مانند و عملاً سیستم مختل می‌شود.\n\n*(نکته: حتی اگر ستون مقدار `DEFAULT` ثابت داشته باشد و در نسخه‌های جدید دیتابیس بازنویسی جدول لازم نباشد، اگر در همان لحظه یک تراکنش طولانیِ باز روی جدول باشد، دستور `ALTER TABLE` منتظر آن می‌ماند و تمام کوئری‌های بعدی پشت `ALTER TABLE` صف می‌کشند.)*\n\n---\n\n### ۲. مفهوم Backfill (پر کردن تدریجی داده‌های قبلی) چیست؟\n**Backfill** یعنی به‌جای اینکه دیتابیس را مجبور کنید در یک تراکنش سنگین و یک‌باره برای میلیون‌ها رکورد قبلی مقدار ثبت کند، **ستون را ابتدا بدون محدودیت (`NULL`) بسازید و بعد داده‌های قدیمی را در دسته‌های کوچک (Batch) و به‌تدریج پر کنید** تا جدول قفل نشود و سرویس از دسترس خارج نشود (Zero-Downtime Migration).\n\n---\n\n### ۳. الان دقیقاً چه کار باید بکنید؟ (مراحل عملیاتی)\n\nقبل از شروع، **مهاجرت فعلی را متوقف (Cancel/Kill) کنید** تا قفل جدول آزاد شود و سرویس به حالت عادی برگردد. سپس به روش زیر (معروف به Expand & Contract) جلو بروید:\n\n#### گام اول: اضافه کردن ستون به‌صورت `NULL` (بدون قفل طولانی)\nستون جدید را بدون قید `NOT NULL` و ترجیحاً با زمان انتظار قفل (`lock_timeout`) اضافه کنید تا اگر جدول شلوغ بود، سیستم صف نکشد:\n```sql\n-- مثال در PostgreSQL\nSET lock_timeout = '3s';\nALTER TABLE my_table ADD COLUMN new_col VARCHAR(50) NULL;\n```\n*(این دستور فقط متادیتای جدول را تغییر می‌دهد و در چند میلی‌ثانیه انجام می‌شود.)*\n\n#### گام دوم: تغییر کد اپلیکیشن (نوشتن روی رکوردهای جدید)\nکد برنامه را طوری آپدیت و دیپلوی کنید که برای هر رکورد جدیدی که `INSERT` یا `UPDATE` می‌شود، مقدار `new_col` را هم پر کند (یا روی دیتابیس برای رکوردهای آینده `ALTER TABLE my_table ALTER COLUMN new_col SET DEFAULT 'مقدار'` بگذارید). با این کار، دیگر رکورد `NULL` جدیدی تولید نمی‌شود.\n\n#### گام سوم: اجرای Backfill (پر کردن رکوردهای قدیمی به‌صورت دسته‌ای)\nیک اسکریپت بنویسید که رکوردهای قدیمی که مقدارشان `NULL` است را در دسته‌های کوچک (مثلاً هر بار ۱۰۰۰ تا ۵۰۰۰ رکورد) آپدیت کند و بین هر دسته کمی مکث کند تا به CPU، دیسک و Replication فشار نیاید:\n\n```sql\n-- اجرای تکراری در حلقه از طریق کد یا اسکریپت تا زمانی که 0 رکورد آپدیت شود\nUPDATE my_table\nSET new_col = 'default_value'\nWHERE id IN (\n    SELECT id FROM my_table\n    WHERE new_col IS NULL\n    LIMIT 2000\n);\n```\n> **نکته مهم در Backfill:** اگر بر اساس بازه `id` جلو بروید (مثلاً `WHERE id > last_id AND id <= last_id + 5000 AND new_col IS NULL`) بسیار سریع‌تر از `SELECT ... WHERE new_col IS NULL` خواهد بود، چون نیازی به اسکن مداوم جدول برای پیدا کردن `NULL`ها نیست. بین هر Batch هم مثلاً `100ms` مکث (`sleep`) بگذارید.\n\n#### گام چهارم: اعمال قید `NOT NULL` به شکل ایمن\nوقتی Backfill تمام شد و مطمئن شدید هیچ مقدار `NULL` در جدول باقی نمانده است، باید قید `NOT NULL` را اضافه کنید.\n\n* **در PostgreSQL (نسخه ۱۲ به بالا):** اگر مستقیماً `SET NOT NULL` بزنید، دیتابیس دوباره کل جدول ۲۰ گیگابایتی را اسکن و قفل می‌کند! برای جلوگیری از قفل شدن، ابتدا یک `CHECK CONSTRAINT` با حالت `NOT VALID` بسازید، آن را اعتبارسنجی کنید (که جدول را قفل نمی‌کند) و بعد `NOT NULL` کنید:\n  ```sql\n  -- ۱. ایجاد محدودیت بدون اسکن داده‌های قبلی (فوری)\n  ALTER TABLE my_table ADD CONSTRAINT chk_new_col_not_null \n      CHECK (new_col IS NOT NULL) NOT VALID;\n\n  -- ۲. اسکن جدول بدون قفل کردن INSERT/UPDATEهای کاربران\n  ALTER TABLE my_table VALIDATE CONSTRAINT chk_new_col_not_null;\n\n  -- ۳. تبدیل به NOT NULL واقعی (چون Constraint معتبر وجود دارد، فوری و بدون اسکن انجام می‌شود)\n  ALTER TABLE my_table ALTER COLUMN new_col SET NOT NULL;\n\n  -- ۴. حذف Constraint کمکی\n  ALTER TABLE my_table DROP CONSTRAINT chk_new_col_not_null;\n  ```\n* **در MySQL (نسخه ۸ به بالا):** تغییر ستون به `NOT NULL` معمولاً نیاز به بازنویسی دارد، بنابراین برای جدول ۲۰ گیگابایتی بهتر است از ابزارهایی مثل **`gh-ost`** یا **`pt-online-schema-change`** با هماهنگی مدیر دیتابیس (DBA) استفاده کنید، یا `ALGORITHM=INPLACE, LOCK=NONE` را در صورت پشتیبانی نوع ستون بررسی کنید.\n\n---\nاگر بگویید **نوع دیتابیس (PostgreSQL، MySQL، SQL Server و نسخه آن)** و **فریم‌ورک/ORM** شما چیست، می‌توانم کد دقیق مهاجرت و اسکریپت Backfill متناسب با استک شما را برایتان بنویسم.\n",
+  "prompt_tokens": 10895,
+  "completion_tokens": 1360,
+  "reasoning_tokens": 0,
+  "total_tokens": 12255,
+  "cost": null,
+  "duration_ms": 23048,
+  "suite": "replies",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "migration",
+  "run": 1,
+  "score": {
+    "sentences": 26,
+    "em_dash": 0,
+    "bold_spans": 11,
+    "headers": 7,
+    "bullets": 2,
+    "colloquial": 0,
+    "words": 551,
+    "visible_total": 20,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 2.02
+  }
+}

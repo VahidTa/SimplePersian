@@ -1,0 +1,29 @@
+{
+  "text": "### خلاصه ماجرای شما\nوقتی `ADD COLUMN ... NOT NULL` روی یک جدول ۲۰ گیگابایتی می‌زنید، دیتابیس (پستگرس، مای‌اس‌کیوال، اس‌کیوال‌سرور و...) مجبور می‌شود **تمام ۲۰ گیگابایت را بازنویسی (Rewrite) کند** تا مقدار پیش‌فرض (Default) را در هر ردیف بنویسد و مطمئن شود `NULL` نیست. این عملیات:\n1.  **قفلِ اکسکlusive (ACCESS EXCLUSIVE / EXCLUSIVE)** می‌گذارد → **همه خواندن/نوشتن متوقف می‌شوند.**\n2.  زمان‌بر است (ساعتها ممکن است بکشد).\n3.  لاگ تراکنش (WAL/Transaction Log) عظیم می‌سازد → ریپلیکا لاغر می‌شود، دیسک پر می‌شود.\n\n**Backfill** یعنی: **خودتان به‌صورت تدریجی، دستی (یا اسکریپتی) داده‌های قدیمی را پر کنید، نه دیتابیس در یک تراکنش عظیم.**\n\n---\n\n## استراتژی استاندارد «Zero-Downtime» (مرحله‌به‌مرحله)\n\n> این روش برای **PostgreSQL**، **MySQL (InnoDB)**، **SQL Server** و **Oracle** کار می‌کند (تنها سینتکس `ALTER` فرق دارد).\n\n### ۱. ستون را **بدون NOT NULL** و **با Default** اضافه کنید (فوری، فقط Meta-data)\n```sql\n-- PostgreSQL / MySQL 8.0.12+ / SQL Server 2012+\nALTER TABLE big_table \nADD COLUMN new_col INT NOT NULL DEFAULT 0;  -- در PG/MySQL مدرن: فقط متادیتا آپدیت می‌شود، قفل کوتاه‌مدت\n```\n*نکته:* در PostgreSQL < 11 یا MySQL قدیمی، حتی `DEFAULT` هم جدول را بازنویسی می‌کرد. اگر نسخه قدیمی دارید، حتی `DEFAULT` نذارید و در مرحله بعد `UPDATE` بزنید.\n\n---\n\n### ۲. Backfill را **باتچ‌باتچ (Chunking)** انجام دهید\nهدف: هر بار فقط چند هزار ردیف آپدیت شود → قفل‌های کوتاه، لاگ کوچک، ریپلیکا خوش.\n\n#### الگوریتم کلی (Pseudo-code)\n```python\nBATCH_SIZE = 5000        # تنظیم بر اساس لود سرور (۱۰۰۰–۵۰۰۰۰)\nSLEEP_MS   = 50          # کمی صبر بین باتچ‌ها تا ریپلیکا نفس بکشد\nlast_id = 0\n\nwhile True:\n    # ۱. یک باتچ از IDها بگیر (فقط آن‌هایی که هنوز پر نشده)\n    ids = SELECT id FROM big_table \n          WHERE new_col IS NULL \n          AND id > last_id \n          ORDER BY id \n          LIMIT BATCH_SIZE\n          \n    if not ids: break\n    \n    last_id = ids[-1]\n    \n    # ۲. آپدیت آن باتچ (در تراکنش کوتاه)\n    UPDATE big_table \n    SET new_col = <محاسبه_مقدار_پیش_فرض_یا_پیش_فرض_ثابت> \n    WHERE id IN (ids)   -- یا WHERE id BETWEEN first AND last\n    \n    COMMIT\n    sleep(SLEEP_MS)\n```\n\n#### نکات حیاتی برای عملکرد:\n| نکته | دلیل |\n|------|------|\n| **WHERE id > last_id ORDER BY id LIMIT N** | از اندیس کلاستر/پریمری‌کی استفاده می‌کند، Full Scan ندارد. |\n| **تراکنش کوتاه (Short Transaction)** | قفل ردیف‌ها در میلی‌ثانیه رها می‌شود، Deadlock کم می‌شود. |\n| **SLEEP بین باتچ‌ها** | به Replica فرصت می‌دهد Relay Log را Apply کند (Lag کنترل شود). |\n| **Idempotent بودن** | اگر اسکریپت کرش کرد، از همان `last_id` ادامه می‌دهد. |\n| **محاسبه مقدار در اپلیکیشن/فンクشن** | اگر مقدار پیش‌فرض پیچیده است (مثلاً از ستون دیگر)، در `UPDATE` محاسبه کنید. |\n\n---\n\n### ۳. اگر دیتابیس **Generated/Computed Column** پشتیبانی می‌کند (PG 12+, MySQL 5.7+, SQL Server)\nهیچ Backfill لازم نیست؛ ستون محاسبه‌شده هرگز `NULL` نیست و فضایی نمی‌گیرد:\n```sql\nALTER TABLE big_table \nADD COLUMN new_col INT GENERATED ALWAYS AS (other_col * 2) STORED; -- یا VIRTUAL\n```\n\n---\n\n### ۴. پس از اتمام Backfill (چک کنید `SELECT COUNT(*) WHERE new_col IS NULL = 0`)\nقید `NOT NULL` را اضافه کنید (فقط متادیتا، قفل کوتاه):\n```sql\nALTER TABLE big_table ALTER COLUMN new_col SET NOT NULL;\n-- یا در MySQL:\nALTER TABLE big_table MODIFY new_col INT NOT NULL;\n```\n\n---\n\n### ۵. (اختیاری) Default را حذف کنید اگر اپلیکیشن همیشه مقدار می‌فرستد\n```sql\nALTER TABLE big_table ALTER COLUMN new_col DROP DEFAULT;\n```\n\n---\n\n## چک‌لیست قبل از اجرا در Production\n- [ ] **دریافت در Staging** با داده‌های واقعی (pg_dump/anonymized) تست کنید.\n- [ ] `BATCH_SIZE` و `SLEEP` را طوری تنظیم کنید که **Replication Lag < 1 ثانیه** بماند.\n- [ ] مانیتورینگ: `pg_stat_progress_alter_table` (PG) یا `SHOW ENGINE INNODB STATUS` (MySQL) را نگاه کنید.\n- [ ] اگر **Foreign Key** یا **Trigger** سنگین روی جدول است، غیرفعال کنید و در آخر فعال کنید.\n- [ ] **Transaction ID Wraparound** (PostgreSQL) را چک کنید؛ Backfill طولانی می‌تواند XID را پر کند → `VACUUM` قبل/بعد از میگریشن برنامه‌ریزی کنید.\n\n---\n\n## یک‌خطی برای دبیان/Ubuntu با `psql` + `watch` (PostgreSQL)\n```bash\n# فایل backfill.sql حاوی حلقه WHILE با \\gexec یا DO блок باشد\n# یا از ابزارهای آماده استفاده کنید:\n# pg_partman, pg_repack, pt-online-schema-change (Percona), gh-ost (GitHub)\n```\n**پیشنهاد من:** از **`gh-ost` (MySQL)** یا **`pg_repack` / `pglogical` (PostgreSQL)** استفاده کنید؛ آن‌ها Backfill، Swap و Cleanup را به‌صورت خودکار و امن انجام می‌دهند.\n\n---\n\n### TL;DR برای مدیرFactor\n1. `ADD COLUMN ... DEFAULT ...` (بدون NOT NULL) → فوری.  \n2. اسکریپت باتچ‌باتچ `UPDATE ... WHERE id BETWEEN ...` بنویسید.  \n3. تا ۱۰۰٪ پر شود اجرا کنید (مانیتور Lag).  \n4. `ALTER COLUMN SET NOT NULL` → فوری.  \n5. Default را در صورت نیاز Drop کنید.",
+  "prompt_tokens": 67,
+  "completion_tokens": 1772,
+  "reasoning_tokens": 131,
+  "total_tokens": 1839,
+  "cost": 0,
+  "duration_ms": 49227,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "migration",
+  "run": 1,
+  "score": {
+    "sentences": 42,
+    "em_dash": 0,
+    "bold_spans": 26,
+    "headers": 12,
+    "bullets": 13,
+    "colloquial": 1,
+    "words": 476,
+    "visible_total": 51,
+    "opener": false,
+    "closer": false,
+    "slop_word": 1,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 2.25
+  }
+}

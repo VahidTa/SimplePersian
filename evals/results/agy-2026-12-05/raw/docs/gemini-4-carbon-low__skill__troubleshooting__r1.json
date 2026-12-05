@@ -1,0 +1,38 @@
+{
+  "text": "# عیب‌یابی\n\nاین بخش دو خطای رایج ابزار خط فرمان `sqlpipe` را توضیح می‌دهد و راه رفع آن‌ها را به گام‌های اجرایی تقسیم می‌کند. پیش از شروع، نام میزبان اجراکنندهٔ `sqlpipe` و نام مخزن مقصد در S3 را آماده کنید. این گام‌ها اتصال شبکه و مجوزهای حساب کاربری را اصلاح می‌کنند.\n\n## خطای مهلت زمانی اتصال به Postgres\n\nاگر میزبان اجراکنندهٔ `sqlpipe` به درگاه Postgres دسترسی نداشته باشد، ابزار خطای `dial tcp: i/o timeout` می‌دهد. دیوار آتش شبکه‌ای معمولاً این مسیر ارتباطی را مسدود می‌کند. برای رفع این خطا، گام‌های زیر را اجرا کنید:\n\n1. اتصال از میزبان اجراکنندهٔ `sqlpipe` به درگاه ۵۴۳۲ در سرور Postgres را آزمایش کنید.\n2. قانون‌های دیوار آتش را در سرور Postgres بررسی کنید.\n3. اگر پایگاه‌داده مدیریت‌شده است، نشانی IP میزبان اجراکنندهٔ `sqlpipe` را به فهرست مجاز آن بیفزایید.\n\n## خطای دسترسی به S3\n\nاگر کلید دسترسی مجوز نوشتن در مخزن S3 را نداشته باشد، ابزار `sqlpipe` خطای `AccessDenied` می‌دهد. هر مجوز در S3 یک سیاست امنیتی دارد که کنش‌های مجاز را مشخص می‌کند. برای رفع این خطا، گام‌های زیر را اجرا کنید:\n\n1. در میزبان اجراکنندهٔ `sqlpipe`، متغیر محیطی `AWS_ACCESS_KEY_ID` را بررسی کنید.\n2. مطمئن شوید که سیاست امنیتی به این کلید اجازهٔ کنش `s3:PutObject` روی مخزن مقصد را می‌دهد.\n3. مطمئن شوید که نام منطقه در پرچم `--s3-region` با منطقهٔ مخزن مقصد یکی است.\n",
+  "prompt_tokens": 13809,
+  "completion_tokens": 403,
+  "reasoning_tokens": 0,
+  "total_tokens": 14212,
+  "cost": null,
+  "duration_ms": 7839,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "troubleshooting",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 206,
+    "sentences": 15,
+    "mean_sentence_words": 13.3,
+    "longest_sentence_words": 22,
+    "violations": {
+      "sentence_over_limit": 1,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 1,
+    "violations_per_100w": 0.49
+  }
+}

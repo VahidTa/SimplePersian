@@ -1,0 +1,38 @@
+{
+  "text": "**گزارش رویداد: افزایش نرخ خطای API (۵۰۲ Bad Gateway)**\n\n**بازه زمانی:** ۱۴:۰۲ تا ۱۴:۳۱ UTC\n\n**تأثیر:** در طول این رویداد، حدود ۱۲ درصد از درخواست‌های API با کد خطای HTTP ۵۰۲ مواجه شدند. کاربران ممکن است در این بازه با تأخیر یا شکست در فراخوانی‌ها مواجه شده باشند.\n\n**علت اصلی:** یک استقرار کد در ساعت ۱۴:۰۲ به طور ناخواسته مرحلهٔ حیاتی «گرم‌سازی کش» (Cache Warming) را از пайپ‌لاین استقرار حذف کرد. این باعث شد سرورها با کش خالی و بار ترافیکی بالا مواجه شده و نتوانند پاسخ‌های معتبر تولید کنند.\n\n**راه‌حل:** تیم инженерی در ساعت ۱۴:۲۷ استقرار را به نسخه پیشین برگرداند (Rollback). با تکمیل مجدد فرآیند پر کردن کش، نرخ خطا به آرامی کاهش یافت و سرویس در ساعت ۱۴:۳۱ به پایداری کامل بازگشت.\n\n**اقدامات پیشگیرانه:** مراحل تست یکپارچه برای اعتبارسنجی وجود گرم‌سازی کش به пайپ‌لاین CI/CD اضافه شده و هشدارهای نرخ خطای ۵xx تشدید گردیده‌اند.",
+  "prompt_tokens": 116,
+  "completion_tokens": 391,
+  "reasoning_tokens": 92,
+  "total_tokens": 507,
+  "cost": 0,
+  "duration_ms": 9301,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "incident-report",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 147,
+    "sentences": 12,
+    "mean_sentence_words": 12.2,
+    "longest_sentence_words": 22,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 1,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 2,
+    "violations_per_100w": 1.36
+  }
+}

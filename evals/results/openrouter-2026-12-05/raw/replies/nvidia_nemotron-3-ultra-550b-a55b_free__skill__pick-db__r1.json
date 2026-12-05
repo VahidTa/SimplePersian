@@ -1,0 +1,29 @@
+{
+  "text": "ابتدا باعث کندی را با `EXPLAIN ANALYZE` روی پرسش‌های اصلی شناسایی کنید. اندیس‌های موجود را بررسی کنید. آمار جداول با `ANALYZE` به‌روز کنید. پارامترهای `work_mem` و `effective_cache_size` را متناسب با رم تنظیم کنید. پارتیشن‌بندی بومی را برای ستون‌های فیلتر یا محدوده زمانی ارزیابی کنید. اگر پس از این مراحل فشار حل نشد، شاردینگ را در نظر بگیرید.",
+  "prompt_tokens": 1648,
+  "completion_tokens": 319,
+  "reasoning_tokens": 200,
+  "total_tokens": 1967,
+  "cost": 0,
+  "duration_ms": 5591,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "pick-db",
+  "run": 1,
+  "score": {
+    "sentences": 6,
+    "em_dash": 0,
+    "bold_spans": 0,
+    "headers": 0,
+    "bullets": 0,
+    "colloquial": 0,
+    "words": 56,
+    "visible_total": 0,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 0.0
+  }
+}

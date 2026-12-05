@@ -1,0 +1,38 @@
+{
+  "text": "# یادداشت انتشار sqlpipe نسخهٔ v2.0\n\nنسخهٔ v2.0 ابزار sqlpipe با بهبودهای چشمگیر در کارایی و قابلیت‌های همگام‌سازی داده منتشر شد. مهم‌ترین تغییرات این نسخه عبارت‌اند از:\n\n- **تغییر ناسازگار (Breaking Change):** در مسیر `/v2/users`، فیلد `name` حذف شده و به دو فیلد مجزای `first_name` و `last_name` تقسیم شده است. پیش از ارتقا به این نسخه، اسکریپت‌ها و پایپ‌لاین‌های مصرف‌کنندهٔ خود را متناسب با ساختار جدید به‌روزرسانی کنید.\n- **قابلیت جدید:** پرچم تازهٔ `--incremental` به رابط خط فرمان اضافه شد. با استفاده از این گزینه می‌توانید تنها رکوردهای جدید یا تغییریافته را منتقل کنید و از بارگذاری مجدد کل داده‌ها بی‌نیاز شوید.\n- **بهبود عملکرد:** موتور ذخیره‌سازی بازنویسی شده و سرعت نوشتن فایل‌های Parquet تا ۴۰ درصد افزایش یافته است که زمان اجرای پردازش‌های حجیم را به‌طور محسوسی کاهش می‌دهد.\n",
+  "prompt_tokens": 10941,
+  "completion_tokens": 245,
+  "reasoning_tokens": 0,
+  "total_tokens": 11186,
+  "cost": null,
+  "duration_ms": 6298,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "release-notes",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 125,
+    "sentences": 10,
+    "mean_sentence_words": 12.2,
+    "longest_sentence_words": 25,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 1,
+    "violations_per_100w": 0.8
+  }
+}

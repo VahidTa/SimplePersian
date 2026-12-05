@@ -1,0 +1,38 @@
+{
+  "text": "معماری sqlpipe بر پایه خط لوله جریان داده (Dataflow Pipeline) با سه مرحله اصلی طراحی شده است. در لایه استخراج، یک Reader بهینه از PostgreSQL به روش Cursor-based و دسته‌دچه (Batching) ردیف‌ها را می‌خواند تا فشار حافظه و قفل‌های طولانی‌مدت را کاهش دهد. لایه تبدیل، بسته‌های دریافتی را با استفاده از Arrow/Parquet به Row Group‌های فشرده و ستونی تبدیل می‌کند، که schizma Evolution و Predicate Pushdown را در مقصد امکان‌پذیر می‌سازد. در لایه بارگذاری، یک Writer ناهمگام (Async) از Multipart Upload در S3 برای نوشتن موازی قطعه‌ها استفاده می‌کند. مکانیزم Retry با Exponential Backoff و Idempotency Key در سطح پارتیشن، در برابر خطاهای انتقالی شبکه و throttling سرویس S3 مقاوم است. Orkestrator مرکزی، Backpressure را از طریق Channelهای بافر شده مدیریت کرده و متریک‌های throughput، latency و error rate را برای Observability منتشر می‌کند.",
+  "prompt_tokens": 106,
+  "completion_tokens": 312,
+  "reasoning_tokens": 75,
+  "total_tokens": 418,
+  "cost": 0,
+  "duration_ms": 9514,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "architecture",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 134,
+    "sentences": 6,
+    "mean_sentence_words": 22.3,
+    "longest_sentence_words": 28,
+    "violations": {
+      "sentence_over_limit": 2,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 2,
+    "violations_per_100w": 1.49
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "text": "روش توکن‌باکت (token bucket) یک الگوریتم کنترل نرخ است. یک سطل توکن نگه می‌دارد. سیستم به نرخ ثابت توکن به سطل اضافه می‌کند. هر درخواست یک توکن مصرف می‌کند. اگر توکن وجود نداشته باشد، سیستم درخواست را رد می‌کند.\n\nاین روش برای محدودیت ۱۰۰ درخواست در دقیقه مناسب است. شما نرخ भर را ۱۰۰ توکن در دقیقه تنظیم می‌کنید. سطل تا ۱۰۰ توکن پر می‌شود. این کار ترافیک پیوسته و ترافیک جهشی (burst) را مدیریت می‌کند. کاربر می‌تواند ۱۰۰ درخواست را بلافاصله بفرستد. سپس باید برای توکن جدید صبر کند. پیاده‌سازی ساده است و حافظه کمی می‌گیرد. از نظر عملکرد و دقت برای نیاز شما پاسخگو است.",
+  "prompt_tokens": 1661,
+  "completion_tokens": 443,
+  "reasoning_tokens": 251,
+  "total_tokens": 2104,
+  "cost": 0,
+  "duration_ms": 11956,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "rate-limit",
+  "run": 1,
+  "score": {
+    "sentences": 13,
+    "em_dash": 0,
+    "bold_spans": 0,
+    "headers": 0,
+    "bullets": 0,
+    "colloquial": 0,
+    "words": 107,
+    "visible_total": 0,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 0.0
+  }
+}

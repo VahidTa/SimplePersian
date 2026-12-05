@@ -1,0 +1,29 @@
+{
+  "text": "**کوتاه‌ترین جواب: اول «چرا کند است» را تشخیص بده، بعد از آن فکر «شِردینگ» را بکن.**\n\nشِردینگ **آخرین راهکار** است (پیچیدگی-operated، توسعه، کوئری‌های cross-shard، تراکنش‌های توزیع‌شده). با ۴۰ میلیون ردیف، در ۹۹٪ موارد **نیازی به شِردینگ نداری** و با بهینه‌سازی‌های ساده حل می‌شود.\n\n---\n\n### چک‌لیست اولویت‌بندی شده (از ارزان/سریع به گران/پیچیده)\n\n| اولویت | عمل | ابزار/دستور | زمان تقریبی |\n|---|---|---|---|\n| **۱** | ** کوئری‌های کند را پیدا کن** | `pg_stat_statements` (باید extension فعال باشد) | ۵ دقیقه |\n| **۲** | **Plan کوئری‌های پرمصرف را بخوان** | `EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) ...` | ۱۰ دقیقه |\n| **۳** | **ایندکس‌های گمشده/بی‌استفاده** | `pg_stat_user_indexes` + `pg_stat_user_tables` | ۵ دقیقه |\n| **۴** | **آمارها (Statistics) بروز باشند؟** | `ANALYZE table_name;` یا چک `last_analyze` | ۱ دقیقه |\n| **۵** | **Vacuum/Autovacuum کار می‌کند؟** | `pg_stat_progress_vacuum`، `relfrozenxid` | ۵ دقیقه |\n| **۶** | **Partitioning (Native)** | `CREATE TABLE ... PARTITION BY RANGE (created_at);` | ۱–۲ ساعت (بدون downtime با `pg_partman`) |\n| **۷** | **Hardware / Config** | `shared_buffers`, `work_mem`, `effective_io_concurrency`, NVMe | بسته به محیط |\n| **۸** | **Read Replica** | Streaming replication / Logical replication | ساعت‌ها تا روزها |\n| **۹** | **Caching (Redis/Materialized View)** | برایAggregations یا Lookup‌های تکراری | ساعت‌ها |\n| **۱۰** | **Sharding (Citus / Manual / Vitess)** | وقتی **همه** موارد بالا انجام شده و همچنان CPU/IO/Disk پر است | هفته‌ها |\n\n---\n\n### ۳ دستور primeiro که الان در `psql` بزن\n\n```sql\n-- ۱. فعال‌سازی مانیتورینگ (اگر هنوز نیست)\nCREATE EXTENSION IF NOT EXISTS pg_stat_statements;\n\n-- ۲. بدترین ۱۰ کوئری بر اساس زمان کل\nSELECT \n  query,\n  calls,\n  total_exec_time / 1000 AS total_sec,\n  mean_exec_time / 1000 AS avg_sec,\n  rows,\n  100.0 * shared_blks_hit / nullif(shared_blks_hit + shared_blks_read, 0) AS hit_ratio_pct\nFROM pg_stat_statements\nORDER BY total_exec_time DESC\nLIMIT 10;\n\n-- ۳. سایز جدول و ایندکس‌ها\nSELECT \n  pg_size_pretty(pg_total_relation_size('your_table')) AS total_size,\n  pg_size_pretty(pg_relation_size('your_table')) AS table_size,\n  pg_size_pretty(pg_total_relation_size('your_table') - pg_relation_size('your_table')) AS indexes_size;\n```\n\n---\n\n### سناریوهای رایج و راه‌حل سریع\n\n| علامت در `EXPLAIN ANALYZE` | احتمال بالا | راه‌حل سریع |\n|---|---|---|\n| `Seq Scan` روی ۴۰M ردیف | WHERE روی ستون بدون ایندکس | `CREATE INDEX CONCURRENTLY ...` |\n| `Index Scan` اما `Rows Removed by Filter` بالا | ایندکس وجود دارد اما انتخاب‌کننده (selectivity) پایین | **Partial Index** یا **Composite Index** با ترتیب ستون‌ها بهینه |\n| `Sort Method: external merge Disk` | `work_mem` کم | `SET work_mem = '256MB';` در سشن یا `ALTER SYSTEM` |\n| `Bitmap Heap Scan` با `Recheck Cond` | 상관‌ندی بالا / آمار قدیمی | `ANALYZE table_name;` |\n| `Heap Fetches` زیاد در Index Only Scan | `visibility map` قدیمی | `VACUUM (ANALYZE) table_name;` |\n\n---\n\n### Partitioning به جای Sharding (مرحله ۶)\n\nاگر داده‌ها **سری‌زمانی** هستند (مثل `created_at`، `event_time`)، **Native Partitioning** راه‌حل استاندارد پستگرس است:\n\n```sql\n-- مثال رنج ماهانه\nCREATE TABLE events_partitioned (LIKE events INCLUDING ALL) PARTITION BY RANGE (created_at);\n-- ساخت پارتیشن‌ها (با pg_partman اتوماتیک می‌شود)\nCREATE TABLE events_2024_01 PARTITION OF events_partitioned\n  FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');\n-- ... بقیه ماه‌ها\n-- انتقال داده (بدون downtime با pg_partman یا trigger-based swap)\n```\n\n**مزایا در ۴۰M ردیف:**\n- **Partition Pruning** → کوئری فقط ماه مربوطه را اسکن می‌کند.\n- **Index‌های کوچک‌تر** → در مموری می‌گنجند.\n- **Maintenance آسان** → `DROP PARTITION` برای حذف داده قدیمی (بجای `DELETE` پرمصرف).\n- **بدون تغییر کد اپلیکیشن** (تنها `INSERT` باید `created_at` داشته باشد).\n\n---\n\n### کی واقعاً به Sharding نیاز داری؟\n\n1. **Write Throughput** > چپایی یک نود (CPU/IO/Disk اشباع است حتی بعد از Partitioning + Replica).\n2. **Data Size** > چند TB که Backup/Restore/Maintenance غیرممکن شده.\n3. **Geo-distribution** (Latency برای کاربران دور).\n4. **Tenant Isolation** قوی (Multi-tenant با noisy neighbor).\n\nدر غیر این صورت: **Partitioning + Read Replica + Caching = حل ۹۹٪ موارد.**\n\n---\n\n### خلاصه قدم‌به‌قدم برای الان\n\n1. `pg_stat_statements` → ۳ کوئری کندترین را بردار.\n2. `EXPLAIN (ANALYZE, BUFFERS)` روی آن‌ها → بده به ایندکس/فیلتر/سورت.\n3. `ANALYZE` + چک `autovacuum` → آمارها تازه باشند.\n4. اگر کوئری‌ها رنج زمانی دارند → **Partitioning** بر اساس `created_at` (با `pg_partman`).\n5. اگر خواندن همچنان سنگین → **Read Replica** بگذار.\n6. اگر Aggregation‌های تکراری داری → **Materialized View** یا **Redis**.\n7. **تنها** اگر بعد از همه این‌ها Write/Storage/CPU اشباع بود → **Sharding (Citus/Manual)**.\n\nموفق باشی — ۴۰ میلیون ردیف در پستگرس مدرن «بزرگ» محسوب نمی‌شود، فقط «خوب مدیریت نشده» است.",
+  "prompt_tokens": 56,
+  "completion_tokens": 1666,
+  "reasoning_tokens": 35,
+  "total_tokens": 1722,
+  "cost": 0,
+  "duration_ms": 34591,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "pick-db",
+  "run": 1,
+  "score": {
+    "sentences": 45,
+    "em_dash": 1,
+    "bold_spans": 44,
+    "headers": 6,
+    "bullets": 15,
+    "colloquial": 0,
+    "words": 511,
+    "visible_total": 66,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 0.46
+  }
+}

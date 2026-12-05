@@ -1,0 +1,29 @@
+{
+  "text": "این خطا به این معنی است که **`curl` نمی‌تواند اعتبار گواهی SSL سرور داخلی شما را تایید کند** چون **گواهی صادرکننده (CA) آن در مخزن قابل اعتماد سیستم‌عامل یا `curl` موجود نیست**.\n\nدر محیط‌های داخلی (On-premise) معمولاً از **Self-signed Certificate** یا **Private CA (Internal PKI)** استفاده می‌شود که مرورگرها و ابزارها به صورت پیش‌فرض به آن‌ها اعتماد ندارند.\n\n---\n\n### راه‌حل‌ها (از موقت/نامناسب تا دائمی/امن)\n\n#### ۱. راه‌حل سریع و موقت (فقط برای تست/دیباگ) — **استفاده نکنید در پروداکشن**\nسرویس `curl` را به صورت ناامن اجرا کنید (اعتبارسنجی SSL را غیرفعال می‌کند):\n```bash\ncurl -k https://internal-api.example.com/api\n# یا\ncurl --insecure https://internal-api.example.com/api\n```\n> ⚠️ **خطر:** در برابر حملات Man-in-the-Middle بی‌دفاع می‌شوید. فقط برای دیباگ سریع در محیط امن/internal network استفاده کنید.\n\n---\n\n#### ۲. راه‌حل استاندارد و امن: اضافه کردن CA به سیستم‌عامل (Recommended)\nگواهی **Root CA** سازمان خودتان را در مخزن سیستم‌عامل ثبت کنید تا **همه** ابزارها (`curl`, `wget`, `python`, `go`, `java`، ...) به طور خودکار به آن اعتماد کنند.\n\n**روی Ubuntu/Debian:**\n```bash\n# ۱. فایل گواهی را کپی کنید (باید فرمت .crt یا .pem باشد)\nsudo cp internal-ca.crt /usr/local/share/ca-certificates/internal-ca.crt\n\n# ۲. مخزن را آپدیت کنید\nsudo update-ca-certificates\n```\n\n**روی RHEL/CentOS/Fedora/Rocky/AlmaLinux:**\n```bash\nsudo cp internal-ca.crt /etc/pki/ca-trust/source/anchors/\nsudo update-ca-trust extract\n```\n\n**روی Alpine Linux (داکر):**\n```bash\napk add --no-cache ca-certificates\ncp internal-ca.crt /usr/local/share/ca-certificates/\nupdate-ca-certificates\n```\n\n> ✅ بعد از این کار، `curl https://internal-api...` بدون هیچ فلگ اضافه‌ای کار می‌کند.\n\n---\n\n#### ۳. راه‌حل مخصوص برنامه/اسکریپت: مشخص کردن مسیر CA در خود دستور\nاگر نمی‌خواهید (یا نمی‌توانید) سیستم‌عامل را تغییر دهید، مسیر فایل CA را به `curl` بدهید:\n\n```bash\ncurl --cacert /path/to/internal-ca.crt https://internal-api.example.com/api\n```\nیا با متغیر محیطی (برای تمام فراخوان‌های بعدی در شل فعلی):\n```bash\nexport CURL_CA_BUNDLE=/path/to/internal-ca.crt\n# یا\nexport SSL_CERT_FILE=/path/to/internal-ca.crt\ncurl https://internal-api.example.com/api\n```\n\n---\n\n#### ۴. اگر در **Docker Container** هستید\nدر `Dockerfile` گواهی را به ایمیج اضافه کنید:\n\n```dockerfile\n# کپی فایل CA\nCOPY internal-ca.crt /usr/local/share/ca-certificates/internal-ca.crt\n\n# نصب ca-certificates و آپدیت اعتماد (برای Debian/Ubuntu based)\nRUN apt-get update && apt-get install -y ca-certificates && update-ca-certificates\n\n# برای Alpine based:\n# RUN apk add --no-cache ca-certificates && update-ca-certificates\n```\n\n---\n\n#### ۵. اگر در **Kubernetes** هستید\nگواهی CA را به صورت `ConfigMap` یا `Secret` المان کنید و به کانتینرها `mount` کنید، سپس متغیر محیطی `SSL_CERT_FILE` را ست کنید:\n\n```yaml\nenv:\n  - name: SSL_CERT_FILE\n    value: /etc/ssl/certs/internal-ca.crt\nvolumeMounts:\n  - name: ca-cert\n    mountPath: /etc/ssl/certs/internal-ca.crt\n    subPath: internal-ca.crt\nvolumes:\n  - name: ca-cert\n    configMap:\n      name: internal-ca-configmap\n      items:\n        - key: ca.crt\n          path: internal-ca.crt\n```\n\n---\n\n### چطور مطمئن شوم گواهی من درست است؟\nمحتویات فایل را بررسی کنید:\n```bash\nopenssl x509 -in internal-ca.crt -text -noout\n```\n*   باید خط `Subject` و `Issuer` یکسان باشند (برای Self-signed/Root CA).\n*   تاریخ انقضا (`Not After`) نباید گذشته باشد.\n*   فرمت باید **PEM** باشد (شروع با `-----BEGIN CERTIFICATE-----`). اگر DER/CRT باینری است، تبدیل کنید:\n    ```bash\n    openssl x509 -inform der -in internal-ca.der -out internal-ca.crt\n    ```\n\n---\n\n### جمع‌بندی: کدام را انتخاب کنم؟\n\n| سناریو | بهترین راهکار |\n| :--- | :--- |\n| **تست سریع در ترمینال** | `curl -k ...` (فقط موقت) |\n| **سرورهای دائمی (VM/Bare Metal)** | **روش ۲** (اضافه کردن به `update-ca-certificates`) |\n| **اسکریپت/برنامه مخصوص** | **روش ۳** (`--cacert` یا `SSL_CERT_FILE`) |\n| **داکر ایمیج** | **روش ۴** (در Dockerfile) |\n| **کوبرنتیز** | **روش ۵** (ConfigMap + Env Var) |\n\n**نکته کلیدی:** هرگز در پروداکشن از `-k`/`--insecure` استفاده نکنید. همیشه **Root CA** سازمان را به مخزن اعتماد اضافه کنید.",
+  "prompt_tokens": 57,
+  "completion_tokens": 1394,
+  "reasoning_tokens": 64,
+  "total_tokens": 1451,
+  "cost": 0,
+  "duration_ms": 47055,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "cert-error",
+  "run": 1,
+  "score": {
+    "sentences": 36,
+    "em_dash": 1,
+    "bold_spans": 25,
+    "headers": 8,
+    "bullets": 3,
+    "colloquial": 0,
+    "words": 377,
+    "visible_total": 37,
+    "opener": false,
+    "closer": false,
+    "slop_word": 1,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 1.6
+  }
+}

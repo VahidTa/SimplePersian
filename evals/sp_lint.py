@@ -2,10 +2,11 @@
 """Deterministic Simple Persian violation counter for benchmark runs and hooks.
 
 Counts mechanical violations that regexes can catch: sentence length,
-colloquial contractions, bureaucratic verbs/passives, banned modals/hedges,
+colloquial contractions, bureaucratic verbs/passives, banned modals, hedging,
 Finglish verbs/nouns, semicolons, em-dashes, bad abbreviations, Persian
 orthography defects (Arabic ي/ك, Latin comma/question mark, broken می space),
-slop phrases, trailing conditions, and synonym rotation.
+slop phrases, trailing conditions, synonym rotation, and project preferred
+terms from `.simple-persian.json`.
 
 Known ceiling: this is a regex pass, not a morphological analyzer or parser.
 It undercounts nuanced grammar issues and can miscount sentence bounds in
@@ -15,13 +16,14 @@ version; they are not a formal compliance verdict.
 Usage:
   python3 sp_lint.py --type procedural file.md
   cat text.md | python3 sp_lint.py --type descriptive -
-  python3 sp_lint.py --type descriptive --detail file.md
+  python3 sp_lint.py --type descriptive --detail --config .simple-persian.json file.md
   python3 sp_lint.py --self-test
 """
 import json
 import pathlib
 import re
 import sys
+import tempfile
 from collections import Counter
 
 # Persian letters, marks, and joiners excluding punctuation (، ؛ ؟) and digits.
@@ -59,10 +61,14 @@ BUREAUCRATIC_VERB = re.compile(
 
 BANNED_MODAL = re.compile(
     WB_L
-    + r"(?:ممکن\s+است|شاید|احتمالاً|احتمالا|بهتر\s+است|"
+    + r"(?:بهتر\s+است|"
     r"توصیه\s+می‌شود|توصیه\s+میشود|پیشنهاد\s+می‌شود|پیشنهاد\s+میشود|"
     r"بایستی|می‌بایست|میبایست|لازم\s+است)"
     + WB_R
+)
+
+HEDGING = re.compile(
+    WB_L + r"(?:ممکن\s+است|شاید|احتمالاً|احتمالا)" + WB_R
 )
 
 FINGLISH_VERB = re.compile(
@@ -89,6 +95,7 @@ BROKEN_MI = re.compile(
     r"باشید|باشند|باشد)"
     + WB_R
 )
+BROKEN_HA = re.compile(rf"[\u0621-\u065f\u066e-\u06d3\u06d5][ \t]+ها(?:ی|یی)?{WB_R}")
 
 SLOP_CORE_TERMS = [
     "به‌طور یکپارچه",
@@ -125,7 +132,9 @@ def slop_pattern():
 
 SLOP = slop_pattern()
 TRAILING_COND = re.compile(rf"(?:[ \t]+|\n){WB_L}(اگر|در[ \t]+صورتی[ \t]+که|چنانچه){WB_R}")
-LEADING_COND = re.compile(rf"^(?:حتی\s+)?(?:اگر|در\s+صورتی\s+که|چنانچه){WB_R}")
+LEADING_COND = re.compile(
+    rf"^(?:(?:حتی|همچنین|اما|پس|سپس|بنابراین|بله|خیر|نه|در\s+نتیجه|در\s+نهایت)(?:[،,]?\s+))?(?:حتی\s+)?(?:اگر|در\s+صورتی\s+که|چنانچه){WB_R}"
+)
 DASH = re.compile(
     r"—|(?<![\d\u06f0-\u06f9])–(?![\d\u06f0-\u06f9])"
     r"|(?<= )--(?= )|(?<=[^\s\d\u06f0-\u06f9]{2}) - (?=[^\s\d\u06f0-\u06f9]{2})"
@@ -134,7 +143,7 @@ SEMICOLON = re.compile(r"[;؛]")
 
 ROTATION_SETS = [
     ("config-settings", re.compile(WB_L + r"(پیکربندی|تنظیمات|کانفیگ)(?:‌ها|های|ِ)?" + WB_R)),
-    ("verify-confirm", re.compile(WB_L + r"(مطمئن\s+شوید|اطمینان\s+حاصل|صحت[\u200c ]?سنجی|ت[اأ]یید)(?:ِ|‌ها)?" + WB_R)),
+    ("verify-confirm", re.compile(WB_L + r"(اطمینان\s+حاصل|صحت[\u200c ]?سنجی|ت[اأ]یید|چک)(?:ِ|‌ها)?" + WB_R)),
     ("error-fault", re.compile(WB_L + r"(خطا|ارور|ایراد|اشکال)(?:‌ها|های|ی|ِ)?" + WB_R)),
 ]
 
@@ -145,6 +154,7 @@ ALL_CATEGORIES = (
     "colloquial",
     "bureaucratic_verb",
     "banned_modal",
+    "hedging",
     "finglish_verb",
     "semicolon",
     "em_dash",
@@ -153,7 +163,132 @@ ALL_CATEGORIES = (
     "slop_word",
     "trailing_condition",
     "synonym_rotation",
+    "preferred_term",
 )
+
+DEFAULT_SEVERITY = {
+    "sentence_over_limit": "warning",
+    "hedging": "warning",
+    "synonym_rotation": "warning",
+    "trailing_condition": "warning",
+    "colloquial": "error",
+    "bureaucratic_verb": "error",
+    "banned_modal": "error",
+    "finglish_verb": "error",
+    "semicolon": "error",
+    "em_dash": "error",
+    "bad_abbrev": "error",
+    "orthography": "error",
+    "slop_word": "error",
+    "preferred_term": "error",
+}
+
+CONFIG_FILENAME = ".simple-persian.json"
+VALID_SEVERITIES = ("error", "warning", "off")
+
+
+def _normalize_term(term):
+    """Normalize whitespace, Arabic ي/ك, and ASCII case for config term matching."""
+    cleaned = re.sub(r"\s+", " ", normalize_persian(str(term)).strip())
+    return cleaned.casefold()
+
+
+def find_config(start_path):
+    """Walk up from start_path to locate the nearest .simple-persian.json file."""
+    p = pathlib.Path(start_path).expanduser().resolve()
+    start_dir = p if p.is_dir() else p.parent
+    for directory in (start_dir, *start_dir.parents):
+        candidate = directory / CONFIG_FILENAME
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def load_config(path):
+    """Load and validate a .simple-persian.json project override config."""
+    raw = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"Config must be a JSON object: {path}")
+
+    limits = {}
+    if "limits" in raw:
+        if not isinstance(raw["limits"], dict):
+            raise ValueError("config 'limits' must be an object")
+        for key, val in raw["limits"].items():
+            if key not in LIMITS:
+                raise ValueError(f"unknown limit type {key!r}")
+            if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+                raise ValueError(f"limit for {key!r} must be a positive integer")
+            limits[key] = val
+
+    approved_terms = []
+    if "approved_terms" in raw:
+        if not isinstance(raw["approved_terms"], list):
+            raise ValueError("config 'approved_terms' must be a list of strings")
+        approved_terms = [str(t).strip() for t in raw["approved_terms"] if str(t).strip()]
+
+    preferred_terms = {}
+    if "preferred_terms" in raw:
+        if not isinstance(raw["preferred_terms"], dict):
+            raise ValueError("config 'preferred_terms' must be an object")
+        for bad, good in raw["preferred_terms"].items():
+            b, g = str(bad).strip(), str(good).strip()
+            if b and g:
+                preferred_terms[b] = g
+
+    allow_words = []
+    if "allow_words" in raw:
+        if not isinstance(raw["allow_words"], list):
+            raise ValueError("config 'allow_words' must be a list of strings")
+        allow_words = [str(w).strip() for w in raw["allow_words"] if str(w).strip()]
+
+    severities = {}
+    if "severities" in raw:
+        if not isinstance(raw["severities"], dict):
+            raise ValueError("config 'severities' must be an object")
+        for cat, sev in raw["severities"].items():
+            if cat not in ALL_CATEGORIES:
+                raise ValueError(f"unknown severity category {cat!r}")
+            if sev not in VALID_SEVERITIES:
+                raise ValueError(f"invalid severity {sev!r} for {cat!r} (expected {VALID_SEVERITIES})")
+            severities[cat] = sev
+
+    return {
+        "limits": limits,
+        "approved_terms": approved_terms,
+        "preferred_terms": preferred_terms,
+        "allow_words": allow_words,
+        "severities": severities,
+    }
+
+
+def _term_pattern(term):
+    """Build a boundary-aware regex for a Persian or ASCII config term."""
+    norm = normalize_persian(term.strip())
+    if PERSIAN_LETTER.search(norm):
+        return re.compile(WB_L + _term_to_regex(norm) + WB_R)
+    return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(norm) + r"(?![A-Za-z0-9_])", re.I)
+
+
+def _approved_terms_regex(terms):
+    """Compile a single regex matching any multi-word approved term longest-first."""
+    multi = sorted({t.strip() for t in terms if len(t.split()) > 1}, key=len, reverse=True)
+    if not multi:
+        return None
+    parts = []
+    for term in multi:
+        norm = normalize_persian(term)
+        if PERSIAN_LETTER.search(norm):
+            parts.append(WB_L + _term_to_regex(norm) + WB_R)
+        else:
+            parts.append(r"(?<![A-Za-z0-9_])" + re.escape(norm) + r"(?![A-Za-z0-9_])")
+    return re.compile("|".join(parts), re.I)
+
+
+def _count_sentence_words(sentence, approved_rx=None):
+    """Count words in a sentence, treating multi-word approved terms as one word."""
+    s = approved_rx.sub("APPROVEDTERM", sentence) if approved_rx is not None else sentence
+    return len(s.split())
 
 
 def normalize_persian(text):
@@ -204,16 +339,27 @@ def _normalize_stem(label, raw):
     return stem
 
 
-def _analyze(text, text_type):
+def _analyze(text, text_type, config=None):
+    cfg = config or {}
+    eff_limits = {**LIMITS, **cfg.get("limits", {})}
+    eff_severity = {**DEFAULT_SEVERITY, **cfg.get("severities", {})}
+    approved_terms = cfg.get("approved_terms", [])
+    approved_norm = {_normalize_term(t) for t in approved_terms}
+    allow_set = approved_norm | {_normalize_term(w) for w in cfg.get("allow_words", [])}
+    approved_rx = _approved_terms_regex(approved_terms)
+
     raw_body = strip_code(text)
     body = normalize_persian(raw_body)
     sents = sentences(body)
-    limit = LIMITS[text_type]
+    limit = eff_limits[text_type]
     hits = []
 
     def add(category, m, snippet=None):
+        sev = eff_severity[category]
+        if sev == "off":
+            return
         line = body.count("\n", 0, m.start()) + 1
-        hits.append({"category": category, "text": (snippet or m.group(0)).strip(), "line": line})
+        hits.append({"category": category, "severity": sev, "text": (snippet or m.group(0)).strip(), "line": line})
 
     def locate(sentence, search_from):
         start = body.find(sentence, search_from)
@@ -222,15 +368,18 @@ def _analyze(text, text_type):
         return start if start != -1 else search_from
 
     def add_sentence(category, sentence, start):
+        sev = eff_severity[category]
+        if sev == "off":
+            return
         line = body.count("\n", 0, start) + 1
         text_out = sentence if len(sentence) <= 80 else sentence[:80] + "…"
-        hits.append({"category": category, "text": text_out, "line": line})
+        hits.append({"category": category, "severity": sev, "text": text_out, "line": line})
 
     pos = 0
     lengths = []
     for s in sents:
         pos = locate(s, pos)
-        n = len(s.split())
+        n = _count_sentence_words(s, approved_rx)
         lengths.append(n)
         if n > limit:
             add_sentence("sentence_over_limit", s, pos)
@@ -244,11 +393,17 @@ def _analyze(text, text_type):
     for m in COLLOQUIAL.finditer(body):
         add("colloquial", m)
     for m in BUREAUCRATIC_VERB.finditer(body):
-        add("bureaucratic_verb", m)
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("bureaucratic_verb", m)
     for m in BANNED_MODAL.finditer(body):
-        add("banned_modal", m)
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("banned_modal", m)
+    for m in HEDGING.finditer(body):
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("hedging", m)
     for m in FINGLISH_VERB.finditer(body):
-        add("finglish_verb", m)
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("finglish_verb", m)
     for m in SEMICOLON.finditer(body):
         add("semicolon", m)
     for m in DASH.finditer(body):
@@ -263,15 +418,26 @@ def _analyze(text, text_type):
         add("orthography", m)
     for m in BROKEN_MI.finditer(body):
         add("orthography", m)
+    for m in BROKEN_HA.finditer(body):
+        add("orthography", m)
     for m in SLOP.finditer(body):
-        add("slop_word", m)
+        if _normalize_term(m.group(0)) not in allow_set:
+            add("slop_word", m)
     for name, rx in ROTATION_SETS:
         seen = {}
         for m in rx.finditer(body):
             stem = _normalize_stem(name, m.group(1))
+            if _normalize_term(stem) in approved_norm or _normalize_term(m.group(0)) in approved_norm:
+                continue
             seen.setdefault(stem, m)
         for m in list(seen.values())[1:]:
             add("synonym_rotation", m, f"{m.group(0)} ({name})")
+    for bad, good in cfg.get("preferred_terms", {}).items():
+        if _normalize_term(bad) in approved_norm:
+            continue
+        rx = _term_pattern(bad)
+        for m in rx.finditer(body):
+            add("preferred_term", m, f"{m.group(0)} -> {good}")
 
     hits.sort(key=lambda h: h["line"])
     counts = {cat: 0 for cat in ALL_CATEGORIES}
@@ -281,16 +447,18 @@ def _analyze(text, text_type):
     return hits, counts, words, sents, lengths
 
 
-def lint_detail(text, text_type):
-    """Return every violation hit with category, matched text, and 1-based line number."""
-    hits, _, _, _, _ = _analyze(text, text_type)
+def lint_detail(text, text_type, config=None):
+    """Return every violation hit with category, severity, matched text, and 1-based line number."""
+    hits, _, _, _, _ = _analyze(text, text_type, config=config)
     return hits
 
 
-def lint(text, text_type):
-    """Return summary violation counts and metrics for procedural or descriptive prose."""
-    _, counts, words, sents, lengths = _analyze(text, text_type)
+def lint(text, text_type, config=None):
+    """Return summary violation counts, severities, and metrics for prose."""
+    hits, counts, words, sents, lengths = _analyze(text, text_type, config=config)
     total = sum(counts.values())
+    errors_total = sum(1 for h in hits if h["severity"] == "error")
+    warnings_total = sum(1 for h in hits if h["severity"] == "warning")
     return {
         "type": text_type,
         "words": words,
@@ -299,6 +467,8 @@ def lint(text, text_type):
         "longest_sentence_words": max(lengths, default=0),
         "violations": counts,
         "violations_total": total,
+        "errors_total": errors_total,
+        "warnings_total": warnings_total,
         "violations_per_100w": round(100.0 * total / words, 2),
     }
 
@@ -334,7 +504,7 @@ def reader_check(text):
 
 
 SLOP_FIXTURE = """با استفاده از سازوکار قدرتمند و تحول‌آفرین ما، تلاش‌های ناموفق به صورت خودکار دوباره اجرا می‌گردد، به طوری که این فرآیند توسط تیم ما به طور یکپارچه طراحی شده است تا همه خطاها را به‌خوبی مدیریت کند و با سرعت بالا و قابلیت‌های فراوان در تمام محیط‌های عملیاتی و تولیدی بدون هیچ وقفه‌ای اجرا شود.
-بهتر است شما تنظیمات را چک کنید؛ همچنین میشه گفت کانفیگِ زمان انتظار را ببینید، و غیره.
+بهتر است شما تنظیمات را چک کنید؛ همچنین میشه گفت ممکن است کانفیگِ زمان انتظار را ببینید، و غیره.
 در صورتی که این مشکل ادامه داشت با پشتیبانی تماس بگیرید. با پشتیبانی تماس بگیرید اگر خطا ادامه داشت.
 این يك خطای ساده است, و می شود آن را دید؟"""
 
@@ -427,6 +597,7 @@ def self_test():
     assert slop["violations"]["colloquial"] >= 1, slop
     assert slop["violations"]["bureaucratic_verb"] >= 1, slop
     assert slop["violations"]["banned_modal"] >= 1, slop
+    assert slop["violations"]["hedging"] >= 1, slop
     assert slop["violations"]["finglish_verb"] >= 1, slop
     assert slop["violations"]["semicolon"] == 1, slop
     assert slop["violations"]["bad_abbrev"] >= 1, slop
@@ -434,7 +605,9 @@ def self_test():
     assert slop["violations"]["slop_word"] >= 3, slop
     assert slop["violations"]["trailing_condition"] >= 1, slop
     assert slop["violations"]["synonym_rotation"] >= 1, slop
+    assert slop["errors_total"] + slop["warnings_total"] == slop["violations_total"], slop
     assert clean["violations_total"] == 0, clean
+    assert clean["errors_total"] == 0 and clean["warnings_total"] == 0, clean
 
     assert ortho["violations"]["orthography"] == 5, ortho
     assert dashes["violations"]["em_dash"] == 3, dashes
@@ -458,6 +631,11 @@ def self_test():
     long_prose = "واژه " * 30
     assert lint(long_prose, "descriptive")["violations"]["sentence_over_limit"] >= 1
 
+    assert lint("بله، اگر فایل وجود دارد، آن را بخوانید. همچنین اگر خطا ادامه پیدا کرد، گزارش را بخوانید.", "descriptive")["violations"]["trailing_condition"] == 0
+    assert lint("ابزار گواهی را تایید نمی‌کند. مطمئن شوید که فایل درست است.", "descriptive")["violations"]["synonym_rotation"] == 0
+    assert lint("این فایل ها را بخوانید.", "descriptive")["violations"]["orthography"] == 1
+    assert lint("هاست سرور را بررسی کنید.", "descriptive")["violations"]["orthography"] == 0
+
     assert has_persian("این یک متن فارسی است برای آزمایش.")
     assert not has_persian("This is pure English markdown without Persian prose.")
     assert not has_persian("# فقط یک عنوان\n\nThis body is English.")
@@ -473,17 +651,71 @@ def self_test():
     bl_detail = lint_detail(LONG_BULLET_LINE_FIXTURE, "procedural")
     assert len(bl_detail) == 1 and bl_detail[0]["line"] == 4 and bl_detail[0]["category"] == "sentence_over_limit", bl_detail
 
-    # Exact parity between lint_detail and lint counts.
+    # Exact parity between lint_detail and lint counts & severities.
     detail = lint_detail(SLOP_FIXTURE, "procedural")
     assert len(detail) == slop["violations_total"], (len(detail), slop["violations_total"])
-    assert all(h["line"] >= 1 and h["text"] for h in detail), detail
+    assert all(h["line"] >= 1 and h["text"] and h["severity"] in ("error", "warning") for h in detail), detail
     detail_counts = Counter(h["category"] for h in detail)
     assert detail_counts == {k: v for k, v in slop["violations"].items() if v}, (detail_counts, slop["violations"])
+    assert sum(1 for h in detail if h["severity"] == "error") == slop["errors_total"], slop
+    assert sum(1 for h in detail if h["severity"] == "warning") == slop["warnings_total"], slop
+
+    # Hedging and trailing_condition are warnings; weak directives stay errors.
+    hedge_only = lint("این تغییر ممکن است اتصال‌های فعال را قطع کند.", "descriptive")
+    assert hedge_only["violations"]["hedging"] == 1, hedge_only
+    assert hedge_only["warnings_total"] == 1 and hedge_only["errors_total"] == 0, hedge_only
+    trail_only = lint("گزارش را بخوانید اگر خطا ادامه داشت.", "procedural")
+    assert trail_only["violations"]["trailing_condition"] == 1, trail_only
+    assert trail_only["warnings_total"] == 1 and trail_only["errors_total"] == 0, trail_only
+    directive = lint("بهتر است مسیر را بررسی کنید.", "procedural")
+    assert directive["violations"]["banned_modal"] == 1 and directive["errors_total"] == 1, directive
+
+    # Project-level config: approved_terms, preferred_terms, allow_words, limits, severities, and find_config.
+    net_cfg = {
+        "limits": {"procedural": 22},
+        "approved_terms": ["Route Reflector", "Route Distinguisher", "BGP", "Next Hop"],
+        "preferred_terms": {"دیتابیس": "پایگاه‌داده", "کانفیگ": "پیکربندی"},
+        "allow_words": ["ممکن است"],
+        "severities": {"synonym_rotation": "off"},
+    }
+    net_doc = "اگر Route Reflector و Route Distinguisher و Next Hop در BGP آماده باشند، پیکربندی را اعمال کنید."
+    assert lint(net_doc, "procedural", config=net_cfg)["violations_total"] == 0, lint_detail(net_doc, "procedural", config=net_cfg)
+
+    # Multi-word approved_terms count as 1 word each when checking sentence length.
+    long_net = "در " + " ".join(["Route Reflector"] * 18) + " فعال است."
+    assert lint(long_net, "procedural")["violations"]["sentence_over_limit"] == 1
+    assert lint(long_net, "procedural", config=net_cfg)["violations"]["sentence_over_limit"] == 0
+
+    pref_hit = lint_detail("ابتدا دیتابیس را بخوانید و کانفیگ را بسازید.", "procedural", config=net_cfg)
+    assert [h["category"] for h in pref_hit].count("preferred_term") == 2, pref_hit
+    assert all(h["severity"] == "error" and "->" in h["text"] for h in pref_hit if h["category"] == "preferred_term"), pref_hit
+
+    hedge_allowed = lint("این تغییر ممکن است جلسه را قطع کند.", "descriptive", config=net_cfg)
+    assert hedge_allowed["violations_total"] == 0, hedge_allowed
+
+    rot_off = lint("ابتدا خطا را ببینید و سپس ارور بعدی را ثبت کنید.", "descriptive", config={"severities": {"synonym_rotation": "off", "finglish_verb": "off"}})
+    assert rot_off["violations_total"] == 0, rot_off
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root_dir = pathlib.Path(tmpdir)
+        nested = root_dir / "docs" / "net"
+        nested.mkdir(parents=True)
+        cfg_file = root_dir / CONFIG_FILENAME
+        cfg_file.write_text(json.dumps(net_cfg, ensure_ascii=False), encoding="utf-8")
+        doc_file = nested / "bgp.md"
+        doc_file.write_text(net_doc, encoding="utf-8")
+        found = find_config(doc_file)
+        assert found == cfg_file.resolve(), (found, cfg_file)
+        loaded = load_config(found)
+        assert loaded["limits"]["procedural"] == 22 and "Route Reflector" in loaded["approved_terms"], loaded
 
     print("self-test OK:", slop["violations_total"], "violations in slop fixture, 0 in clean")
 
 
-USAGE = "usage: sp_lint.py [--type procedural|descriptive|reply] [--gate] [--detail] (FILE|-) | --self-test"
+USAGE = (
+    "usage: sp_lint.py [--type procedural|descriptive|reply] "
+    "[--config PATH | --no-config] [--gate | --strict-gate] [--detail] (FILE|-) | --self-test"
+)
 
 
 def main():
@@ -494,6 +726,19 @@ def main():
     gate = "--gate" in args
     if gate:
         args.remove("--gate")
+    strict_gate = "--strict-gate" in args
+    if strict_gate:
+        args.remove("--strict-gate")
+    no_config = "--no-config" in args
+    if no_config:
+        args.remove("--no-config")
+    config_path = None
+    if "--config" in args:
+        i = args.index("--config")
+        if i + 1 >= len(args):
+            sys.exit("missing value after --config\n" + USAGE)
+        config_path = args[i + 1]
+        del args[i : i + 2]
     show_detail = "--detail" in args
     if show_detail:
         args.remove("--detail")
@@ -509,6 +754,19 @@ def main():
     if len(args) != 1:
         sys.exit(USAGE)
     src = args[0]
+    cfg = None
+    if config_path is not None:
+        try:
+            cfg = load_config(config_path)
+        except (OSError, json.JSONDecodeError, ValueError) as err:
+            sys.exit(f"invalid --config {config_path}: {err}")
+    elif not no_config and src != "-":
+        discovered = find_config(src)
+        if discovered is not None:
+            try:
+                cfg = load_config(discovered)
+            except (OSError, json.JSONDecodeError, ValueError) as err:
+                sys.exit(f"invalid {discovered}: {err}")
     if src == "-":
         text = sys.stdin.read()
     else:
@@ -520,12 +778,17 @@ def main():
     if text_type == "reply":
         report = reader_check(text)
     else:
-        report = lint(text, text_type)
+        report = lint(text, text_type, config=cfg)
         if show_detail:
-            report["hits"] = lint_detail(text, text_type)
+            report["hits"] = lint_detail(text, text_type, config=cfg)
     print(json.dumps(report, indent=2, ensure_ascii=False))
-    total = report["visible_total"] if text_type == "reply" else report["violations_total"]
-    return 1 if gate and total else 0
+    if text_type == "reply":
+        return 1 if (gate or strict_gate) and report["visible_total"] else 0
+    if strict_gate and report["violations_total"]:
+        return 1
+    if gate and report["errors_total"]:
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

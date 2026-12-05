@@ -1,0 +1,29 @@
+{
+  "text": "**بله، امن است.**\n\n**Idempotent (بدون‌اثرِ تکرار)** به این معنی است که **انجام یک عملیات چندین بار، نتیجه‌ی یکسانی با انجام آن یک بار دارد**.\n\nدر مورد `POST /v2/orders`:\n*   سرور برای هر سفارش یک **شناسه یکتا (Idempotency Key)** انتظار دارد (معمولاً در هدر `Idempotency-Key`).\n*   اگر شما درخواست اول را بفرستید و **Timeout** بخورید (پاسخ نگیرید)، و همان درخواست را با **همان Key** دوباره بفرستید:\n    *   سرور می‌بیند Key تکراری است.\n    *   سفارش **دوباره ایجاد نمی‌شود**.\n    *   پاسخِ همان درخواست اول (موفق یا خطا) به شما برمی‌گرداند.\n\n**شرط حیاتی:** شما باید در هر دو تلاش (اولین و ریت라이) **یک Key ثابت و یکتا** بفرستید. اگر Key نفرستید یا در ریتрай Key جدید بسازید، سفارش دو برابر می‌شود.",
+  "prompt_tokens": 79,
+  "completion_tokens": 303,
+  "reasoning_tokens": 53,
+  "total_tokens": 382,
+  "cost": 0,
+  "duration_ms": 6357,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "why-timeout",
+  "run": 1,
+  "score": {
+    "sentences": 10,
+    "em_dash": 0,
+    "bold_spans": 9,
+    "headers": 0,
+    "bullets": 5,
+    "colloquial": 0,
+    "words": 113,
+    "visible_total": 14,
+    "opener": false,
+    "closer": false,
+    "slop_word": 1,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 0.85
+  }
+}

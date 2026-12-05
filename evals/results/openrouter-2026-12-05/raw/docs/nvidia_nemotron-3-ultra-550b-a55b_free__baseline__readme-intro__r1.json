@@ -1,0 +1,38 @@
+{
+  "text": "**sqlpipe** ابزاری سبک‌وزن خط فرمان است که انتقال داده‌ها از پایگاه‌داده PostgreSQL به فرمت Parquet و ذخیره‌سازی آن‌ها در Amazon S3 را به‌صورت خودکار و قابل‌برنامه‌ریزی انجام می‌دهد. با استفاده از کوپیک کردن مستقیم ستونها، پشتیبانی از پارتیشن‌بندی بر اساس مقادیر ستون‌ها و فشرده‌سازی کارآمد، sqlpipe حجم داده‌ها را بهینه می‌کند و هزینه‌های ذخیره‌سازی و پرس‌وجو را به طور قابل‌توجهی کاهش می‌دهد.\n\nنصب و پیکربندی sqlpipe تنها در چند دستور خلاصه می‌شود؛ کافیست اطلاعات اتصال PostgreSQL، کلیدهای AWS و مسیرBucket S3 را در فایل تنظیمات یا متغیرهای محیطی وارد کنید. ابزار از اجرای موازی، مدیریت خطا و لاگ‌گیری دقیق بهره می‌برد تا همگام‌سازی پایدار و شفاف باشد، و به توسعه‌دهندگان و مهندسین داده اجازه می‌دهد با حداقل کدنویسی پایپ‌لاین‌های تحلیل‌محور را بسازند.",
+  "prompt_tokens": 85,
+  "completion_tokens": 332,
+  "reasoning_tokens": 95,
+  "total_tokens": 417,
+  "cost": 0,
+  "duration_ms": 9986,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "readme-intro",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 122,
+    "sentences": 4,
+    "mean_sentence_words": 30.5,
+    "longest_sentence_words": 34,
+    "violations": {
+      "sentence_over_limit": 4,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 1,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 1
+    },
+    "violations_total": 7,
+    "violations_per_100w": 5.74
+  }
+}

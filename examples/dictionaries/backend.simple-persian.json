@@ -1,0 +1,33 @@
+{
+  "limits": {
+    "procedural": 20,
+    "descriptive": 25
+  },
+  "approved_terms": [
+    "REST",
+    "gRPC",
+    "GraphQL",
+    "PostgreSQL",
+    "Redis",
+    "Kafka",
+    "Kubernetes",
+    "Rate Limit",
+    "Circuit Breaker",
+    "Dead Letter Queue",
+    "Idempotency Key",
+    "Webhook"
+  ],
+  "preferred_terms": {
+    "دیتابیس": "پایگاه‌داده",
+    "کانفیگ": "پیکربندی",
+    "ارور": "خطا",
+    "ریکوئست": "درخواست",
+    "پرمیشن": "دسترسی",
+    "دیپلوی": "استقرار"
+  },
+  "allow_words": [],
+  "severities": {
+    "sentence_over_limit": "warning",
+    "hedging": "warning"
+  }
+}

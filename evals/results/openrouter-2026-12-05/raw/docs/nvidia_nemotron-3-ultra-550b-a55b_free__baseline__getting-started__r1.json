@@ -1,0 +1,38 @@
+{
+  "text": "### شروع کار با sqlpipe\n\n**۱. نصب**\nبرای نصب آخرین نسخه پایدار sqlpipe در سیستم‌عامل‌های لینوکس، macOS و WSL، دستور زیر را در ترمینال اجرا کنید. این اسکریپت باینری مناسب را دانلود و در مسیر `usr/local/bin/` قرار می‌دهد:\n\n```bash\ncurl -sSL https://get.sqlpipe.dev | sh\n```\nپس از اتمام، با اجرای `sqlpipe version` از صحت نصب اطمینان حاصل کنید.\n\n**۲. پیکربندی (`sqlpipe.yaml`)**\nsqlpipe از یک فایل YAML برای تعریف پایگاه‌داده‌های مبدأ و مقصد، جداول و تنظیمات انتقال داده استفاده می‌کند. یک فایل به نام `sqlpipe.yaml` در ریشه پروژه بسازید. نمونه حداقل yapılandırندی شامل بخش‌های `source`، `destination` و `tables` است. مطمئن شوید رشته‌های اتصال (DSN) و اعتبارنامه‌ها به درستی وارد شده‌اند.\n\n**۳. نخستین اجرا**\nبرای شروع فرآیند انتقال داده بر اساس تنظیمات فایل پیکربندی، دستور زیر را اجرا کنید:\n\n```bash\nsqlpipe run --config sqlpipe.yaml\n```\nابزار لاگ‌های پیشرفت را در کنسول نمایش می‌دهد. در صورت بروز خطا، پیام‌های دقیق برای عیب‌یابی ارائه می‌شوند. برای اجراهای آتی، می‌توانید از فلگ `--resume` برای ادامه از آخرین چک‌پوینت موفق استفاده کنید.",
+  "prompt_tokens": 98,
+  "completion_tokens": 412,
+  "reasoning_tokens": 87,
+  "total_tokens": 510,
+  "cost": 0,
+  "duration_ms": 6319,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "getting-started",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 150,
+    "sentences": 11,
+    "mean_sentence_words": 13.4,
+    "longest_sentence_words": 22,
+    "violations": {
+      "sentence_over_limit": 1,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 2
+    },
+    "violations_total": 3,
+    "violations_per_100w": 2.0
+  }
+}

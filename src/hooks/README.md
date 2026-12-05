@@ -47,7 +47,7 @@ node --test src/hooks/simple-persian-activate.test.js
 
 Two more hooks run under Claude Code, both advisory. Neither one blocks. Both hooks inspect the language first and silently exit 0 on English-only Markdown files and English-only replies:
 
-- `PostToolUse` on `Write` and `Edit`: when the file is Markdown and contains Persian prose, `src/hooks/lint_hook.py` lints it with `evals/sp_lint.py` and prints a summary of violations to stderr.
+- `PostToolUse` on `Write` and `Edit`: when the file is Markdown and contains Persian prose, `src/hooks/lint_hook.py` lints it with `evals/sp_lint.py` (auto-discovering any `.simple-persian.json` in parent directories) and prints a summary of violations with `[error]` / `[warning]` severities to stderr.
 - `Stop`: when `last_assistant_message` contains Persian text, the same script checks the reply register. It returns a `systemMessage` if the reply uses em-dashes, bold spans, colloquialisms, bureaucratic verbs, slop words, or filler openers/closers.
 
 Codex runs only the `SessionStart` hook. Test the checks with `python3 src/hooks/test_lint_hook.py`.

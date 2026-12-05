@@ -1,0 +1,29 @@
+{
+  "text": "این خطا زمانی رخ می‌دهد که `curl` نمی‌تواند زنجیره اعتماد (Chain of Trust) گواهی SSL سرور را تا یک مرجع صدور گواهی (CA) مورد اعتماد در سیستم شما تأیید کند.\n\n### چه اتفاقی در حال رخ دادن است؟\nمعمولاً یکی از این دو حالت وجود دارد:\n1. **گواهی داخلی یا خصوصی (Private CA):** از آنجا که این یک API داخلی است، احتمالاً گواهی آن توسط CA داخلی شرکت شما (یا به‌صورت Self-signed) صادر شده است. لیست گواهی‌های پیش‌فرض سیستم‌عامل یا `curl` این CA داخلی را نمی‌شناسد.\n2. **نقص در پیکربندی سرور (Missing Intermediate Certificate):** سرور فقط گواهی خودش (Leaf certificate) را ارسال می‌کند و گواهی‌های میانی (Intermediate CA) را در پاسخ نفرستاده است. مرورگرها معمولاً گواهی‌های میانی را خودشان دانلود یا کش می‌کنند، بنابراین سایت در مرورگر باز می‌شود، اما ابزارهایی مثل `curl` این کار را انجام نمی‌دهند و خطا می‌گیرند.\n\n---\n\n### چطور مشکل را تشخیص دهیم؟\nبرای دیدن زنجیره گواهی که سرور ارسال می‌کند، دستور زیر را اجرا کنید (`api.internal.example` را با آدرس خود جایگزین کنید):\n\n```bash\nopenssl s_client -connect api.internal.example:443 -servername api.internal.example -showcerts </dev/null\n```\nدر ابتدای خروجی به بخش `Certificate chain` و در انتهای خروجی به خط `Verify return code` دقت کنید.\n\n---\n\n### راه‌حل‌ها (بسته به علت مشکل)\n\n#### ۱. اگر گواهی توسط CA داخلی شرکت صادر شده است (راه‌حل اصولی در کلاینت)\nفایل گواهی ریشه (Root CA) شرکت خود را (با فرمت `.pem` یا `.crt`) از تیم زیرساخت/امنیت بگیرید:\n\n* **فقط برای همین دستور `curl`:**\n  ```bash\n  curl --cacert /path/to/company-root-ca.pem https://api.internal.example/endpoint\n  ```\n* **اضافه کردن دائمی به سیستم‌عامل:**\n  * **در macOS:**\n    فایل CA را به Keychain سیستم اضافه و Trust کنید:\n    ```bash\n    sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain /path/to/company-root-ca.pem\n    ```\n    *(نکته در مک: اگر از `curl` نصب‌شده با Homebrew استفاده می‌کنید، ممکن است به‌جای Keychain مک از فایل `/opt/homebrew/etc/ca-certificates/cert.pem` استفاده کند یا نیاز باشد متغیر محیطی `CURL_CA_BUNDLE` را تنظیم کنید).*\n  * **در Ubuntu / Debian:**\n    ```bash\n    sudo cp company-root-ca.pem /usr/local/share/ca-certificates/company-root-ca.crt\n    sudo update-ca-certificates\n    ```\n  * **در RHEL / CentOS / Rocky:**\n    ```bash\n    sudo cp company-root-ca.pem /etc/pki/ca-trust/source/anchors/\n    sudo update-ca-trust\n    ```\n\n#### ۲. اگر سرور زنجیره گواهی (Full Chain) را کامل نمی‌فرستد (راه‌حل سمت سرور)\nاگر گواهی از یک CA معتبر (یا داخلی) است ولی سرور فقط تک‌فایل گواهی دامنه را سرو می‌کند، باید در تنظیمات وب‌سرور یا Load Balancer (مثل Nginx، Apache، HAProxy یا Ingress)، به جای فایل تک‌گواهی، از فایل **`fullchain.pem`** (ترکیب گواهی سرور + گواهی‌های میانی به ترتیب از پایین به بالا) استفاده کنید.\n\n#### ۳. دور زدن موقت خطا (فقط برای تست سریع)\nاگر فقط می‌خواهید مطمئن شوید API کار می‌کند، با سوییچ `-k` یا `--insecure` بررسی SSL را موقتاً غیرفعال کنید:\n\n```bash\ncurl -k https://api.internal.example/endpoint\n```\n*(هشدار: از `-k` در کدهای عملیاتی و اسکریپت‌های دائمی استفاده نکنید، چون امنیت ارتباط TLS در برابر حملات Man-in-the-Middle را از بین می‌برد).*\n",
+  "prompt_tokens": 10885,
+  "completion_tokens": 970,
+  "reasoning_tokens": 0,
+  "total_tokens": 11855,
+  "cost": null,
+  "duration_ms": 14987,
+  "suite": "replies",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "cert-error",
+  "run": 1,
+  "score": {
+    "sentences": 25,
+    "em_dash": 0,
+    "bold_spans": 8,
+    "headers": 6,
+    "bullets": 7,
+    "colloquial": 0,
+    "words": 397,
+    "visible_total": 21,
+    "opener": false,
+    "closer": false,
+    "slop_word": 1,
+    "bureaucratic_verb": 1,
+    "viol_per_100w": 2.83
+  }
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0, 2026-12-05
+
+- Added severity levels (`error` vs `warning`) and `--strict-gate` in `evals/sp_lint.py`: moved hedging uncertainty (`ممکن است`, `شاید`, `احتمالاً`), `sentence_over_limit`, `trailing_condition`, and `synonym_rotation` into `warning` while keeping mechanical defects, slop, and weak procedural directives (`بهتر است`, `توصیه می‌شود`, `لازم است`) as `error` (`--gate`).
+- Updated `skills/simple-persian/SKILL.md`, `skills/simple-persian/references/rule-catalog.md`, `prompts/system-prompt.md`, and `output-styles/simple-persian.md` to distinguish unnecessary hedging from environment-dependent technical uncertainty and treat the 20/25-word limits as default targets.
+- Added project-level `.simple-persian.json` configuration support (`limits`, `approved_terms`, `preferred_terms`, `allow_words`, `severities`) with auto-discovery in both `evals/sp_lint.py` and `src/hooks/lint_hook.py`, plus sample presets in `examples/dictionaries/networking.simple-persian.json` and `examples/dictionaries/backend.simple-persian.json`.
+- Added 2-model reproducible API benchmarks (`evals/run_api_bench.py`, `evals/test_run_api_bench.py`, `evals/check_numbers.py`, and 64 committed generations across `gemini-4-carbon-low` and `nvidia/nemotron-3-ultra-550b-a55b:free`: 77.9%–91.7% fewer doc violations/100w and 95.2%–98.8% fewer reply formatting defects).
+- Added 16 extended multi-domain scenarios (`evals/scenarios_extended.json` across 8 domains), blind native-speaker A/B evaluation workflow (`evals/blind_eval.py`, `evals/test_blind_eval.py`), explicit validation-boundary tables in `README.md` / `README.fa.md`, and `.github/ISSUE_TEMPLATE/linter-feedback.md`.
+
 ## 1.0.1, 2026-12-04
 
 - Fixed `evals/sp_lint.py` edge cases: stripped YAML frontmatter while keeping exact line numbers, tightened URL stripping to preserve Markdown link parentheses, sorted `evals/slop.tsv` terms longest-first, split after bold colon lead-ins (`:** `), fixed line-number location on long periodless list items, and expanded `--self-test`.

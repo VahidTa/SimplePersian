@@ -1,0 +1,38 @@
+{
+  "text": "## عیب‌یابی\n\nدر صورت بروز مشکل هنگام اجرای `sqlpipe`، موارد زیر را بررسی کنید:\n\n### خطای مهلت زمانی اتصال به Postgres (Connection Timeout)\nاگر اتصال به پایگاه داده با خطای مهلت زمانی مواجه شد، ابتدا از درستی آدرس میزبان (Host) و پورت اطمینان حاصل کنید. بررسی کنید که فایروال یا گروه‌های امنیتی (Security Groups) اجازه ترافیک خروجی از سیستم شما به پورت Postgres (معمولاً `5432`) را می‌دهند. در شبکه‌های کند یا هنگام بار بالای سرور، می‌توانید مهلت اتصال را با پرچم `--connect-timeout` یا تنظیم پارامتر `connect_timeout` در رشته اتصال افزایش دهید.\n\n### خطای عدم دسترسی به S3 (Access Denied / 403 Forbidden)\nاین خطا معمولاً به دلیل نقص در مجوزهای IAM یا نادرست بودن کلیدهای احراز هویت رخ می‌دهد. مطمئن شوید متغیرهای محیطی `AWS_ACCESS_KEY_ID` و `AWS_SECRET_ACCESS_KEY` به درستی تنظیم شده‌اند و نقش یا کاربر مربوطه دارای مجوزهای `s3:PutObject`، `s3:GetObject` و `s3:ListBucket` روی باکت هدف است. همچنین هم‌خوانی منطقه (Region) تنظیم‌شده با منطقه باکت و محدودیت‌های Bucket Policy را بررسی کنید.\n",
+  "prompt_tokens": 10903,
+  "completion_tokens": 307,
+  "reasoning_tokens": 0,
+  "total_tokens": 11210,
+  "cost": null,
+  "duration_ms": 6850,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "troubleshooting",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 141,
+    "sentences": 7,
+    "mean_sentence_words": 20.1,
+    "longest_sentence_words": 27,
+    "violations": {
+      "sentence_over_limit": 4,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 1
+    },
+    "violations_total": 5,
+    "violations_per_100w": 3.55
+  }
+}

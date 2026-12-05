@@ -1,0 +1,38 @@
+{
+  "text": "## شروع کار\n\nابزار sqlpipe را با یک دستور نصب کنید. سپس فایل پیکربندی را ایجاد کنید و در نهایت خط لوله را اجرا کنید.\n\n1. دستور `curl -sSL https://get.sqlpipe.dev | sh` را در ترمینال اجرا کنید. این دستور باینری sqlpipe را در مسیر سیستم قرار می‌دهد.\n2. فایل `sqlpipe.yaml` را در دایرکتوری کاری بسازید و پارامترهای اتصال به منبع و مقصد را در آن بنویسید.\n3. دستور `sqlpipe run --config sqlpipe.yaml` را اجرا کنید. sqlpipe خط لوله را بر اساس پیکربندی آغاز می‌کند.",
+  "prompt_tokens": 3037,
+  "completion_tokens": 812,
+  "reasoning_tokens": 667,
+  "total_tokens": 3849,
+  "cost": 0,
+  "duration_ms": 33828,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "getting-started",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 74,
+    "sentences": 7,
+    "mean_sentence_words": 10.1,
+    "longest_sentence_words": 18,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 1,
+    "violations_per_100w": 1.35
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "text": "## قطعی جزئی API\n\nبین ساعت 14:02 تا 14:31 UTC، ۱۲ درصد درخواست‌های API با کد HTTP 502 شکست خوردند. استقرار در ساعت 14:02 مرحله گرم‌سازی کش (آماده‌سازی حافظه پنهان) را حذف کرد. تیم عملیات استقرار را در ساعت 14:27 بازگرداند. نرخ خطا پس از برگشت به حالت پیشین нормаّل شد.",
+  "prompt_tokens": 3055,
+  "completion_tokens": 1136,
+  "reasoning_tokens": 1029,
+  "total_tokens": 4191,
+  "cost": 0,
+  "duration_ms": 20213,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "incident-report",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 47,
+    "sentences": 4,
+    "mean_sentence_words": 11.8,
+    "longest_sentence_words": 16,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

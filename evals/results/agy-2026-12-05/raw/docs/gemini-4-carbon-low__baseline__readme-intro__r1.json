@@ -1,0 +1,38 @@
+{
+  "text": "**sqlpipe** یک ابزار خط فرمان (CLI) سریع، سبک و قابل‌اعتماد است که برای همگام‌سازی خودکار جدول‌های پایگاه‌داده PostgreSQL با فضای ذخیره‌سازی ابری Amazon S3 در قالب فایل‌های بهینه Parquet طراحی شده است. این ابزار فرآیند استخراج و انتقال داده‌ها به دریاچه‌های داده (Data Lakes) را بدون نیاز به راه‌اندازی و نگهداری پایپ‌لاین‌های پیچیده و پرهزینه ETL، تنها با اجرای یک دستور ساده امکان‌پذیر می‌کند.\n\nبا تکیه بر پردازش جریانی (Streaming) و مصرف بهینه حافظه، `sqlpipe` قادر است حجم بالایی از داده‌ها را با کمترین سربار روی پایگاه‌داده مبدأ استخراج، فشرده‌سازی و منتقل کند. پشتیبانی از نگاشت دقیق انواع داده‌ها، همگام‌سازی افزایشی و سازگاری کامل با سرویس‌های ذخیره‌سازی منطبق با استاندارد S3، این ابزار را به گزینه‌ای ایده‌آل برای تیم‌های مهندسی داده و تحلیلگرانی تبدیل کرده است که به دنبال راهکاری چابک برای آماده‌سازی داده‌های تحلیلی هستند.\n",
+  "prompt_tokens": 10917,
+  "completion_tokens": 252,
+  "reasoning_tokens": 0,
+  "total_tokens": 11169,
+  "cost": null,
+  "duration_ms": 6274,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "readme-intro",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 136,
+    "sentences": 4,
+    "mean_sentence_words": 34.0,
+    "longest_sentence_words": 43,
+    "violations": {
+      "sentence_over_limit": 4,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 4,
+    "violations_per_100w": 2.94
+  }
+}

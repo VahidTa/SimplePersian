@@ -44,8 +44,42 @@ def test_post_tool_use_prints_the_offending_text_and_line_number():
         path = write_file(d, "# عنوان\n\nبهتر است این فایل را بررسی نمایید.\n")
         code, out, err = run(post(path))
     assert code == 2, (code, err)
-    assert "line 3, banned_modal: بهتر است" in err, err
-    assert "line 3, bureaucratic_verb: نمایید" in err, err
+    assert "error(s)" in err and "warning(s)" in err, err
+    assert "line 3, banned_modal: بهتر است [error]" in err, err
+    assert "line 3, bureaucratic_verb: نمایید [error]" in err, err
+
+
+def test_post_tool_use_reports_warning_severity_for_hedging():
+    with tempfile.TemporaryDirectory() as d:
+        path = write_file(d, "# هشدار\n\nاین تغییر ممکن است اتصال‌های فعال را قطع کند.\n")
+        code, out, err = run(post(path))
+    assert code == 2, (code, err)
+    assert "0 error(s), 1 warning(s)" in err, err
+    assert "line 3, hedging: ممکن است [warning]" in err, err
+
+
+def test_post_tool_use_honours_dot_simple_persian_json_in_parent_dir():
+    cfg = {
+        "limits": {"descriptive": 30},
+        "approved_terms": ["Route Reflector", "BGP"],
+        "preferred_terms": {"دیتابیس": "پایگاه‌داده"},
+        "allow_words": ["ممکن است"],
+    }
+    with tempfile.TemporaryDirectory() as d:
+        pathlib.Path(d, ".simple-persian.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+        clean = write_file(
+            pathlib.Path(d, "docs", "net"),
+            "در BGP این تغییر ممکن است جلسه Route Reflector را قطع کند.\n",
+            "bgp.md",
+        )
+        assert run(post(clean))[0] == 0
+        bad_pref = write_file(
+            pathlib.Path(d, "docs", "net"),
+            "پیکربندی دیتابیس در این مسیر ذخیره شده است.\n",
+            "db.md",
+        )
+        code, out, err = run(post(bad_pref))
+        assert code == 2 and "preferred_term: دیتابیس -> پایگاه‌داده [error]" in err, (code, err)
 
 
 def test_post_tool_use_ignores_clean_persian_and_non_markdown():

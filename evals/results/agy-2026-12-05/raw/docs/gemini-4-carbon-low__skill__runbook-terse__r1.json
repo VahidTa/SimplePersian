@@ -1,0 +1,38 @@
+{
+  "text": "پیش از اجرای مهاجرت پایگاه‌داده، مطمئن شوید که نسخهٔ پشتیبان وجود دارد.\n",
+  "prompt_tokens": 13818,
+  "completion_tokens": 27,
+  "reasoning_tokens": 0,
+  "total_tokens": 13845,
+  "cost": null,
+  "duration_ms": 2324,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "runbook-terse",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 12,
+    "sentences": 1,
+    "mean_sentence_words": 12.0,
+    "longest_sentence_words": 12,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

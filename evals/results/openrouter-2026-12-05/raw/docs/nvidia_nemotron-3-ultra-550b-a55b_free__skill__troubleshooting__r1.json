@@ -1,0 +1,38 @@
+{
+  "text": "## عیب‌یابی\n\n### خطای مهلت اتصال پایگاه‌داده\nابزار sqlpipe با خطای `dial tcp: i/o timeout` متوقف می‌شود زمانی که به پورت پیش‌فرض ۵۴۳۲ دسترسی نداشته باشد.\n1. مطمئن شوید میزبانِ اجراکننده به پورت ۵۴۳۲ دسترسی دارد. دیوار آتش یا گروه امنیتی معمولاً این پورت را می‌بندد.\n2. اگر پایگاه‌داده مدیریت‌شده است، مطمئن شوید فهرست مجاز نشانی IP ابزار را شامل می‌شود.\n\n### خطای دسترسی منع‌شده به S3\nابزار sqlpipe با خطای `AccessDenied` متوقف می‌شود زمانی که مجوز نوشتن در سطل را نداشته باشد.\n1. مطمئن شوید роль IAM مجوز `s3:PutObject` و `s3:ListBucket` را دارد.\n2. مطمئن شوید سیاست سطل ترافیک را منع نمی‌کند.\n3. اگر رمزنگاری سمت سرور فعال است، مطمئن شوید سیاست کلید KMS عملیات رمزگشایی را مجاز می‌دارد.",
+  "prompt_tokens": 3011,
+  "completion_tokens": 1147,
+  "reasoning_tokens": 897,
+  "total_tokens": 4158,
+  "cost": 0,
+  "duration_ms": 29537,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "troubleshooting",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 104,
+    "sentences": 8,
+    "mean_sentence_words": 12.4,
+    "longest_sentence_words": 16,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

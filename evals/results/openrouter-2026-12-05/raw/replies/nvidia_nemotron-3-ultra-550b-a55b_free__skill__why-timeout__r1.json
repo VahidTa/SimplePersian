@@ -1,0 +1,29 @@
+{
+  "text": "بله، اگر نقطه‌پایانی واقعاً멱등 باشد، ارسال مجدد درخواست POST ایمن است.  \nمفهوم idempotent به این معنی است که اجرای یک عملیات بارها نتیجه‌ی یکسان با اجرای یک بار را می‌دهد، بنابراین تکرار درخواست باعث ایجاد سفارش تکراری نمی‌شود.  \nشرط امنیت این است که سرور برای هر درخواست یک شناسه منحصر‌به‌فرد (معمولاً Idempotency-Key) دریافت کند و درخواست‌های تکرار‌شده با آن شناسه را نادیده بگیرد.  \nاگر این مکانیزم وجود نداشته باشد، مهلت زمانی می‌تواند باعث دو سفارش مجزا شود.",
+  "prompt_tokens": 1671,
+  "completion_tokens": 325,
+  "reasoning_tokens": 175,
+  "total_tokens": 1996,
+  "cost": 0,
+  "duration_ms": 5307,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "why-timeout",
+  "run": 1,
+  "score": {
+    "sentences": 4,
+    "em_dash": 0,
+    "bold_spans": 0,
+    "headers": 0,
+    "bullets": 0,
+    "colloquial": 0,
+    "words": 77,
+    "visible_total": 0,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 2.6
+  }
+}

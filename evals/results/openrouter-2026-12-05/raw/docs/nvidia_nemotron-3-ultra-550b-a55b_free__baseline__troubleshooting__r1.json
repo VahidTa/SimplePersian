@@ -1,0 +1,38 @@
+{
+  "text": "**بخش عیب‌یابی sqlpipe**\n\n**۱. مهلت زمانی اتصال به PostgreSQL**  \n- **نشانه‌ها:** پیام «connection timeout» یا «dial tcp … i/o timeout» در خروجی.  \n- **علت‌های رایج:** پورت ۵۴۳۲ باز نشده، فایروال/گروه امنیتی مانع ترافیک است، آدرس هاست یا نام سرویس اشتباه است، یا سرور Postgres در حالت «max_connections» پر شده.  \n- **مراحل رفع:**  \n  ۱. با `telnet <host> 5432` یا `nc -zv <host> 5432` اطمینان حاصل کنید که پورت قابل دسترسی است.  \n  ۲. در فایل تنظیمات `pg_hba.conf` مطمئن شوید که IP کلاینت مجاز است.  \n  ۳. متغیرهای محیطی `PGHOST`، `PGPORT`، `PGUSER` و `PGPASSWORD` را بررسی کنید.  \n  ۴. در صورت استفاده از Docker/K8s، شبکه کانتینر و سرویس را با `docker network inspect` یا `kubectl get svc` چک کنید.  \n  ۵. اگر مشکل پابرجا است، لاگ‌های Postgres (`log_min_messages = DEBUG1`) را بررسی کنید تا محدودیت‌های اتصالات را ببینید.\n\n**۲. خطای دسترسی به S3**  \n- **نشانه‌ها:** «AccessDenied», «NoCredentialsProvider», یا «SignatureDoesNotMatch».  \n- **علت‌های رایج:** کلیدهای AWS (`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`) تنظیم نشده یا منقضی شده‌اند، IAM Policy مجوز `s3:GetObject`/`PutObject` روی باکت مورد نظر را ندارد، یا Region باکت با تنظیمات کلاینت هم‌خوانی ندارد.  \n- **مراحل رفع:**  \n  ۱. با `aws sts get-caller-identity` اعتبار اعتبارنامه را تست کنید.  \n  ۲. در IAM Policy مطمئن شوید که `Action: [\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\"]` و `Resource: [\"arn:aws:s3:::my‑bucket/*\"]` وجود دارد.  \n  ۳. متغیر `AWS_REGION` یا گزینه `--region` در sqlpipe را با Region باکت یکسان کنید.  \n  ۴. اگر از پروفایل‌های نام‌گذاری شده استفاده می‌کنید، `--profile` را به درستی پاس دهید.  \n  ۵. برای عیب‌یابی عمیق‌تر، لاگ‌های سطح DEBUG sqlpipe (`--log-level debug`) و لاگ‌های AWS CLI (`AWS_DEBUG=1`) را فعال کنید.",
+  "prompt_tokens": 72,
+  "completion_tokens": 717,
+  "reasoning_tokens": 90,
+  "total_tokens": 789,
+  "cost": 0,
+  "duration_ms": 14114,
+  "suite": "docs",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "troubleshooting",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 243,
+    "sentences": 21,
+    "mean_sentence_words": 10.8,
+    "longest_sentence_words": 32,
+    "violations": {
+      "sentence_over_limit": 2,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 1,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 1
+    },
+    "violations_total": 4,
+    "violations_per_100w": 1.65
+  }
+}

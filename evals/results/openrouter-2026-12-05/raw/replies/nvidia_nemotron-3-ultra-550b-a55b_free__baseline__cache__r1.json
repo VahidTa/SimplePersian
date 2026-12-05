@@ -1,0 +1,29 @@
+{
+  "text": "این یک مشکل کلاسیک **Cache Invalidation (بازنشانی حافظه پنهان)** است. دلیل اصلی مشاهده قیمت قدیمی تا ۱۰ دقیقه، **تنظیم TTL (Time To Live) روی کلیدهای Redis** است.\n\n### چرا این اتفاق می‌افتد؟ (تحلیل ریشه‌یابی)\n\n۱. **استراتژی `Cache-Aside` (Lazy Loading) با TTL ثابت:**\n   احتمالاً کد شما به این صورت کار می‌کند:\n   *   **Read:** ابتدا Redis چک می‌شود -> اگر باشد برمی‌گرداند (حتی اگر قدیمی باشد) -> اگر نباشد از DB می‌خواند، در Redis می‌ریزد (با `EXPIRE 600` ثانیه) و برمی‌گرداند.\n   *   **Write:** قیمت در دیتابیس آپدیت می‌شود، **اما کلید مربوطه در Redis حذف (Invalidate) نمی‌شود.**\n   *   **نتیجه:** تا زمانی که TTL (مثلا ۶۰۰ ثانیه = ۱۰ دقیقه) به پایان نرسد، Redis همان داده قدیمی را سرویس می‌دهد.\n\n۲. **عدم پیاده‌سازی `Write-Through` یا `Write-Behind`:**\n   اگر به‌روزرسانی قیمت فقط در دیتابیس انجام شود و سیگنالی به Redis نرسد (یا Pub/Sub پیاده‌سازی نشده باشد)، Redis بی‌خبر از تغییر می‌ماند.\n\n۳. **Replication Lag (کمتر محتمل اما ممکن):**\n   اگر از Redis Replication استفاده می‌کنید و از Replica می‌خوانید، ممکن است تاخیر در کپی شدن داده‌ها وجود داشته باشد، اما معمولاً این تاخیر میلی‌ثانیه است نه ۱۰ دقیقه. پس причина اصلی **TTL + عدم Invalidation** است.\n\n---\n\n### راه‌حل‌ها (از ساده به پیشرفته)\n\n#### ۱. راه‌حل فوری و ساده: **Active Invalidation در لحظه Write (پیشنهاد اول)**\nدر کدی که **قیمت را در دیتابیس آپدیت می‌کند** (فروشگاه، پنل ادمین، API داخلی)، بلافاصله بعد از `COMMIT` تراکنش دیتابیس، کلید مربوطه را از Redis **حذف (DEL)** یا **آپدیت (SET)** کنید.\n\n```python\n# Pseudocode (Python/Django/Flask/FastAPI example)\ndef update_price(product_id, new_price):\n    # 1. Update Database\n    db.execute(\"UPDATE products SET price = ? WHERE id = ?\", (new_price, product_id))\n    db.commit()\n\n    # 2. Invalidate / Update Cache IMMEDIATELY\n    cache_key = f\"product:price:{product_id}\"\n    redis_client.delete(cache_key) \n    # OR better: redis_client.set(cache_key, new_price, ex=NEW_TTL) -> Write-Through\n```\n\n*   **مزیت:** کاربر بلافاصله قیمت جدید را می‌بیند (First read بعد از آپدیت، از DB می‌خواند و کش می‌کند).\n*   **نکته مهم:** عملیات `DELETE` در Redis باید **بعد از Commit دیتابیس** باشد تا از Inconsistency جلوگیری شود (Transaction Outbox Pattern اگر سیستم توزیع شده است).\n\n#### ۲. راه‌حل معماری: **Cache-Aside با Event-Driven Invalidation (Pub/Sub)**\nاگر سرویس‌های متعدد (Microservices) وجود دارد که قیمت را تغییر می‌دهند (مثلاً: سرویس انبار، سرویس کمپین، ادمین پنل)، نمی‌توانید در همه جا کد `redis.delete` بزنید.\n\n*   **مکانیزم:**\n    ۱. سرویس Owner دیتابیس (مثلاً `Product Service`) بعد از آپدیت موفق، یک Event می‌فرستد: `PriceUpdated { product_id, new_price }` (روی Kafka, RabbitMQ, Redis Streams, NATS).\n    ۲. یک **Cache Invalidator Worker** (یا خود API Gateway) این Event را می‌ شنود و `DEL` یا `SET` در Redis انجام می‌دهد.\n\n#### ۳. راه‌حل کم‌ریسک: **Short TTL + Stale-While-Revalidate (SWR)**\nاگر حذف لحظه‌ای سخت است (مثلاً لگسی سیستم)، TTL را به **۳۰ تا ۶۰ ثانیه** کاهش دهید.\n*   **خطر:** لود دیتابیس ۱۰ تا ۲۰ برابر می‌شود.\n*   **بهینه‌سازی:** از الگوی **Probabilistic Early Expiration** یا **Stale-While-Revalidate** (در سطح CDN/NGINX یا کلاینت) استفاده کنید تا همه ریکوئست‌ها به یکباره به DB نرن (Thundering Herd).\n\n#### ۴. پیشرفته: **Read-Through / Write-Through با Redis Modules (RedisGears / Lua Scripts)**\nبرای اتمیک بودن (Atomicity) بین نوشتن در DB و پاک کردن کش، می‌توان از **Transactional Outbox Pattern** استفاده کرد:\n1.  در یک تراکنش دیتابیس: هم `Price` آپدیت می‌شود، هم یک ردیف در جدول `outbox_events` ثبت می‌شود.\n2.  یک پردازشگر (CDC مثل Debezium یا Poller) رویدادها را می‌خواند و Redis را invalidate می‌کند.\n*   این تضمین می‌کند که **هرگز** کش پاک نشود در حالی که دیتابیس آپدیت شده (یا برعکس) – Consistency تضمین شده.\n\n---\n\n### چک‌لیست عیب‌یابی برای شما\n\n| مورد | وضعیت فعلی | اقدام مورد نیاز |\n| :--- | :--- | :--- |\n| **TTL کلید قیمت** | ۶۰۰ ثانیه (۱۰ دقیقه) | به ۳۰-۶۰ ثانیه کاهش دهید **موقعاً** تا اثر را ببینید. |\n| **کد آپدیت قیمت** | فقط `UPDATE DB` | اضافه کردن `redis.delete(key)` یا `redis.set(key, new_val)` بلافاصله بعد از `Commit`. |\n| **تعداد سرویس‌های Writer** | > ۱ سرویس | پیاده‌سازی **Event-Driven Invalidation** (Pub/Sub). |\n| **Thundering Herd** | نگران هستید | از `SETNX` (Lock) یا `GETSET` در لایه خواندن استفاده کنید. |\n| **مشاهده در لاگ‌ها** | می‌بینید `HIT` روی کلید قدیمی | مطمئن شوید `DELETE` صدا زده می‌شود (لاگینگ Redis `MONITOR` یا Slowlog). |\n\n### خلاصه توصیه من برای امروز فردا:\n1.  **Fast Fix:** در کد `update_price` (یا هر جای آپدیت قیمت)، یک خط `redis.delete(f\"price:{product_id}\")` اضافه کنید.\n2.  **Monitor:** متریک `cache_hit_ratio` و `db_load` را ببینید. اگر لود دیتابیس przeskoczy، TTL را کمی بالا بیاورید (مثلا ۱۲۰ ثانیه) و از **Write-Through** (ست کردن مقدار جدید در همون لحظه در Redis) به جای Delete استفاده کنید.\n3.  **Architecture:** برای پایداری بلندمدت، رویداد `PriceChanged` را روی Message Broker پیاده‌سازی کنید تا تمام نودها/سرویس‌ها آگاه شوند.",
+  "prompt_tokens": 70,
+  "completion_tokens": 1707,
+  "reasoning_tokens": 61,
+  "total_tokens": 1777,
+  "cost": 0,
+  "duration_ms": 60587,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "baseline",
+  "scenario": "cache",
+  "run": 1,
+  "score": {
+    "sentences": 44,
+    "em_dash": 1,
+    "bold_spans": 40,
+    "headers": 8,
+    "bullets": 19,
+    "colloquial": 0,
+    "words": 665,
+    "visible_total": 68,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 2.47
+  }
+}

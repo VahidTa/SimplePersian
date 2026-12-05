@@ -1,0 +1,29 @@
+{
+  "text": "وضعیت OOMKilled یعنی فرآیند حافظه‌ی بیشتر از محدودهٔ مجاز مصرف کرده و هسته‌ی عامل آن را متوقف کرده است. شما محدودهٔ حافظه را در ویژگی `resources.limits.memory` هر کانتینر تعیین می‌کنید. اگر محدودۀ تعیین‌شده کمتر از نیاز واقعی باشد، پاد تکرار می‌شود.\n\nابتدا لاگ‌های کانتینر را با دستور `kubectl logs <pod-name> --previous` بخوانید تا الگوی مصرف را ببینید. سپس متریک‌های واقعی را از `kubectl top pod <pod-name>` یا سیستم‌های پایش دریافت کنید. اگر مصرف به_limit_ نزدیک است، شما مقدار `resources.limits.memory` را در مانیفست افزایش دهید. همچنین شما مقدار `resources.requests.memory` را متناسب با مصرف متوسط تنظیم کنید تا زمان‌بندی درست انجام شود.\n\nاگر برنامه نگهدارندهٔ حافظه دارد، شما پارامترهای ран‌تایم (مانند `GOMEMLIMIT` برای Go یا `MaxRAMPercentage` برای JVM) را با متغیر محیطی در مانیفست تنظیم کنید. مطمئن شوید که محدودۀ جدید از ظرفیت نود کم‌تر باشد. پس از تغییر، شما پاد را با `kubectl rollout restart deployment/<name>` دوباره راه‌اندازی کنید و وضعیت را با `kubectl get pods -w` رصد کنید.",
+  "prompt_tokens": 1641,
+  "completion_tokens": 692,
+  "reasoning_tokens": 391,
+  "total_tokens": 2333,
+  "cost": 0,
+  "duration_ms": 18003,
+  "suite": "replies",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "condition": "skill",
+  "scenario": "oom",
+  "run": 1,
+  "score": {
+    "sentences": 10,
+    "em_dash": 0,
+    "bold_spans": 0,
+    "headers": 0,
+    "bullets": 0,
+    "colloquial": 0,
+    "words": 146,
+    "visible_total": 0,
+    "opener": false,
+    "closer": false,
+    "slop_word": 0,
+    "bureaucratic_verb": 0,
+    "viol_per_100w": 0.0
+  }
+}

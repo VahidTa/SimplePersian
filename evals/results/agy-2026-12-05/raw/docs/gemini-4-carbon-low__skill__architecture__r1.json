@@ -1,0 +1,38 @@
+{
+  "text": "## معماری sqlpipe\n\nابزار sqlpipe داده‌های پایگاه‌دادهٔ Postgres را می‌خواند و در ذخیره‌ساز S3 می‌نویسد. این ابزار کار را در یک خط لوله با سه مرحلهٔ پیوسته پیش می‌برد. این بخش‌ها ردیف‌ها را بدون نیاز به ذخیره‌سازی میانی روی دیسک جابه‌جا می‌کنند.\n\nفرایند خواننده به Postgres متصل می‌شود و جدول‌ها را می‌خواند. این فرایند ردیف‌ها را دسته‌دسته واکشی می‌کند تا مصرف حافظه ثابت بماند. سپس خواننده هر دسته از ردیف‌ها را به بخش مبدل می‌فرستد.\n\nبخش مبدل دسته‌های دریافتی را به قالب Parquet در حافظه تبدیل می‌کند. گروه ردیف یک بخش افقی از جدول در فایل Parquet است. مبدل هر دسته را در یک گروه ردیف مجزا می‌سازد و آن را به بارگذار تحویل می‌دهد.\n\nبارگذار گروه‌های ردیف آماده را در S3 می‌نویسد. بارگذاری چندبخشی ارسال یک فایل بزرگ در چند قطعهٔ مستقل است. بارگذار هر گروه ردیف را در قالب یک قطعهٔ چندبخشی می‌فرستد. اگر شبکه قطع شود، بارگذار ارسال همان قطعهٔ ناموفق را دوباره تلاش می‌کند. پس از ارسال همهٔ قطعه‌ها، S3 فایل نهایی Parquet را کامل می‌کند.\n",
+  "prompt_tokens": 13842,
+  "completion_tokens": 300,
+  "reasoning_tokens": 0,
+  "total_tokens": 14142,
+  "cost": null,
+  "duration_ms": 6709,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "architecture",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 167,
+    "sentences": 14,
+    "mean_sentence_words": 11.9,
+    "longest_sentence_words": 17,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0
+    },
+    "violations_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

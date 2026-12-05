@@ -1,0 +1,106 @@
+{
+  "generated": "2026-12-05",
+  "docs": {
+    "runs": 16,
+    "max_reasoning_tokens": 1217,
+    "models": [
+      {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "baseline_viol_per_100w": 2.44,
+        "baseline_mean_sentence": 15.2,
+        "baseline_mean_words": 117.9,
+        "baseline_output_tokens": 394,
+        "baseline_reasoning_tokens": 138,
+        "baseline_n": 8,
+        "skill_viol_per_100w": 0.54,
+        "skill_mean_sentence": 11.2,
+        "skill_mean_words": 69.0,
+        "skill_output_tokens": 946,
+        "skill_reasoning_tokens": 803,
+        "skill_n": 8,
+        "reduction_pct": 77.9
+      }
+    ],
+    "categories": {
+      "baseline": {
+        "sentence_over_limit": 9,
+        "colloquial": 0,
+        "bureaucratic_verb": 1,
+        "banned_modal": 0,
+        "hedging": 1,
+        "finglish_verb": 1,
+        "semicolon": 2,
+        "em_dash": 0,
+        "bad_abbrev": 0,
+        "orthography": 1,
+        "slop_word": 5,
+        "trailing_condition": 0,
+        "synonym_rotation": 3,
+        "preferred_term": 0
+      },
+      "skill": {
+        "sentence_over_limit": 0,
+        "colloquial": 0,
+        "bureaucratic_verb": 2,
+        "banned_modal": 0,
+        "hedging": 0,
+        "finglish_verb": 0,
+        "semicolon": 0,
+        "em_dash": 0,
+        "bad_abbrev": 0,
+        "orthography": 0,
+        "slop_word": 1,
+        "trailing_condition": 0,
+        "synonym_rotation": 0,
+        "preferred_term": 0
+      }
+    }
+  },
+  "replies": {
+    "runs": 16,
+    "models": [
+      {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "baseline_visible_total": 432,
+        "skill_visible_total": 5,
+        "visible_reduction_pct": 98.8
+      }
+    ],
+    "rows": [
+      {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "condition": "baseline",
+        "n": 8,
+        "words": 489.8,
+        "sentences": 42.5,
+        "em_dash": 5,
+        "bold_spans": 255,
+        "headers": 59,
+        "bullets": 113,
+        "colloquial": 2,
+        "bureaucratic": 1,
+        "slop": 4,
+        "openers": 0,
+        "closers": 0,
+        "visible_total": 432
+      },
+      {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "condition": "skill",
+        "n": 8,
+        "words": 135.9,
+        "sentences": 11.5,
+        "em_dash": 0,
+        "bold_spans": 5,
+        "headers": 0,
+        "bullets": 0,
+        "colloquial": 0,
+        "bureaucratic": 2,
+        "slop": 2,
+        "openers": 0,
+        "closers": 0,
+        "visible_total": 5
+      }
+    ]
+  }
+}
