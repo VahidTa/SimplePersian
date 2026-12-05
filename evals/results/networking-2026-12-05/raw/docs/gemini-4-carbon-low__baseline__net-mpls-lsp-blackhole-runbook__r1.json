@@ -1,0 +1,42 @@
+{
+  "text": "**راهنمای عملیات: عیب‌یابی و رفع سیاه‌چالهٔ ترافیک در هستهٔ MPLS**\n\n۱. **آزمایش مسیر LSP:** از روتر ورودی (PE)، دستور `ping mpls ipv4 <FEC/mask>` را اجرا کنید تا سلامت صفحهٔ داده در طول مسیر سوئیچ‌شده با برچسب تأیید شود. در صورت شکست، با `traceroute mpls ipv4` گام دقیق ریزش بسته‌ها را بیابید.\n\n۲. **بررسی جدول برچسب (LFIB):** در روتر مظنون و گام پیشین، خروجی `show mpls forwarding-table` را بررسی کنید. اطمینان یابید که برای پیشوند مقصد، وضعیت `No Label` یا `Untagged` نادرست وجود ندارد و برچسب خروجی با اینترفیس فیزیکی صحیح نگاشت شده است.\n\n۳. **بررسی ناهماهنگی MTU:** سربار پشتهٔ برچسب‌های MPLS (۴ بایت به ازای هر برچسب) می‌تواند باعث حذف خاموش بسته‌های بزرگ شود. روی لینک‌های میانی، تطابق MPLS MTU و اینترفیس را با پینگ سایز بالا و بیت DF آزمایش کنید.\n\n۴. **همگام‌سازی LDP و IGP:** وضعیت نشست‌های LDP و فعال بودن قابلیت `LDP-IGP Synchronization` در OSPF یا IS-IS را بازبینی کنید تا پیش از تبادل کامل برچسب‌ها، ترافیک به لینک هدایت نشود.\n",
+  "prompt_tokens": 10971,
+  "completion_tokens": 335,
+  "reasoning_tokens": 0,
+  "total_tokens": 11306,
+  "cost": null,
+  "duration_ms": 6202,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "net-mpls-lsp-blackhole-runbook",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 155,
+    "sentences": 12,
+    "mean_sentence_words": 12.6,
+    "longest_sentence_words": 26,
+    "violations": {
+      "sentence_over_limit": 3,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 3,
+    "errors_total": 0,
+    "warnings_total": 3,
+    "violations_per_100w": 1.94
+  }
+}

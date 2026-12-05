@@ -1,0 +1,42 @@
+{
+  "text": "برای پیکربندی نشست‌های iBGP میان روتر لبه (PE) و دو Route Reflector در یک AS مشترک، ابتدا اطمینان حاصل کنید که نشانی‌های Loopback از طریق پروتکل مسیریابی داخلی (IGP) در دسترس هستند. سپس مراحل زیر را در روتر PE اعمال کنید:\n\n۱. **تعریف همسایه‌ها و منبع به‌روزرسانی:** وارد پردازش BGP شده و نشانی Loopback هر دو Route Reflector را با همان شماره AS تعریف کنید. سپس اینترفیس `Loopback0` را با دستور `update-source Loopback0` به عنوان نشانی مبدأ بسته‌های BGP تنظیم نمایید تا پایداری نشست در برابر قطع لینک‌های فیزیکی حفظ شود.\n\n۲. **تنظیم گام بعدی و تشخیص سریع خطا:** در خانواده آدرس `ipv4 unicast`، دستور `next-hop-self` را برای هر دو همسایه فعال کنید تا مسیرهای خارجی دریافتی در PE با نشانی قابل دسترس به شبکه داخلی تبلیغ شوند. همچنین پروتکل `BFD` را (`fall-over bfd`) فعال سازید تا خرابی مسیر در کسری از ثانیه تشخیص داده شود.\n\n۳. **کنترل ظرفیت و راستی‌آزمایی:** برای جلوگیری از سرریز حافظه، سقف مجاز پیشوندهای دریافتی را با دستور `maximum-prefix` محدود کنید. در پایان، با اجرای دستور `show bgp ipv4 unicast summary` از برقراری نشست‌ها (خروج از وضعیت Idle/Active و نمایش تعداد پیشوندهای دریافتی) اطمینان حاصل نمایید.\n",
+  "prompt_tokens": 10950,
+  "completion_tokens": 341,
+  "reasoning_tokens": 0,
+  "total_tokens": 11291,
+  "cost": null,
+  "duration_ms": 7200,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "net-bgp-rr-peering",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 187,
+    "sentences": 11,
+    "mean_sentence_words": 16.5,
+    "longest_sentence_words": 31,
+    "violations": {
+      "sentence_over_limit": 4,
+      "colloquial": 0,
+      "bureaucratic_verb": 2,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 1,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 7,
+    "errors_total": 3,
+    "warnings_total": 4,
+    "violations_per_100w": 3.74
+  }
+}

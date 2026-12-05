@@ -264,7 +264,7 @@ def score_reply(text):
     return out
 
 
-def _run_suite(suite_name, models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args):
+def _run_suite(suite_name, models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args, lint_config=None):
     raw_dir = out_dir / "raw" / suite_name
     todo = [
         (m, c, sc, r_idx)
@@ -304,7 +304,7 @@ def _run_suite(suite_name, models, scenarios, runs, out_dir, system_prompt, api_
         res.update(suite=suite_name, model=model, condition=cond, scenario=sc["id"], run=r_idx)
         if suite_name == "docs":
             res["type"] = sc["type"]
-            res["lint"] = sp_lint.lint(res["text"], sc["type"])
+            res["lint"] = sp_lint.lint(res["text"], sc["type"], config=lint_config)
         else:
             res["score"] = score_reply(res["text"])
         raw_dir.mkdir(parents=True, exist_ok=True)
@@ -315,8 +315,8 @@ def _run_suite(suite_name, models, scenarios, runs, out_dir, system_prompt, api_
     return succeeded, last_err
 
 
-def run_docs_suite(models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args):
-    return _run_suite("docs", models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args)
+def run_docs_suite(models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args, lint_config=None):
+    return _run_suite("docs", models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args, lint_config=lint_config)
 
 
 def run_replies_suite(models, scenarios, runs, out_dir, system_prompt, api_key, base_url, args):
@@ -328,7 +328,7 @@ def _ordered_models(found_models, preferred_models):
     return sorted(found_models, key=lambda m: (pref.index(m) if m in pref else len(pref), m))
 
 
-def aggregate_and_report(out_dir, doc_scenarios, preferred_models=None):
+def aggregate_and_report(out_dir, doc_scenarios, preferred_models=None, lint_config=None, lint_config_label=None):
     """Re-score raw outputs with current sp_lint and write results.json + RESULTS.md."""
     scen_types = {s["id"]: s["type"] for s in doc_scenarios}
     docs_dir = out_dir / "raw" / "docs"
@@ -339,7 +339,7 @@ def aggregate_and_report(out_dir, doc_scenarios, preferred_models=None):
         for p in sorted(docs_dir.glob("*.json")):
             d = json.loads(p.read_text(encoding="utf-8"))
             sc_type = d.get("type") or scen_types.get(d.get("scenario"), "descriptive")
-            d["lint"] = sp_lint.lint(d["text"], sc_type)
+            d["lint"] = sp_lint.lint(d["text"], sc_type, config=lint_config)
             doc_rows.append(d)
 
     reply_rows = []
@@ -521,6 +521,10 @@ def aggregate_and_report(out_dir, doc_scenarios, preferred_models=None):
             "- `evals/sp_lint.py` is a regex pass, not a morphological grammar parser.",
             "- `Output tok` (`completion_tokens`) includes `reasoning_tokens` on reasoning models (`max_reasoning_tokens`: "
             + f"{max_reasoning_tokens}). Mean prose word counts are reported separately.",
+        ]
+        if lint_config_label:
+            lines.append(f"- Linted with project override config: `{lint_config_label}`.")
+        lines += [
             f"- Reproduce or extend with additional models: `python3 evals/run_api_bench.py --out {out_label}`.",
             f"- Re-score raw files offline: `python3 evals/run_api_bench.py --report-only --out {out_label}`.",
             "",
@@ -569,6 +573,7 @@ def main():
     ap.add_argument("--base-url", default=None, help="Override API base URL")
     ap.add_argument("--scenarios-file", default=None, help="Override scenarios JSON (supports mixed scenarios_extended.json)")
     ap.add_argument("--reply-scenarios-file", default=None, help="Override reply scenarios JSON")
+    ap.add_argument("--lint-config", default=None, help="Optional .simple-persian.json config for scoring docs")
     ap.add_argument("--skill-file", default=str(DEFAULT_SKILL), help="System prompt file for docs suite")
     ap.add_argument("--reply-prompt-file", default=str(DEFAULT_REPLY_PROMPT), help="System prompt file for replies suite")
     ap.add_argument("--temperature", type=float, default=None)
@@ -580,6 +585,12 @@ def main():
     out_dir = pathlib.Path(args.out)
     doc_scenarios, reply_scenarios = load_scenarios(args.scenarios_file, args.reply_scenarios_file)
     models = [m.strip() for m in args.models.split(",") if m.strip()]
+    lint_config = None
+    if args.lint_config:
+        try:
+            lint_config = sp_lint.load_config(args.lint_config)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            sys.exit(f"Invalid --lint-config {args.lint_config}: {exc}")
 
     if args.list_free:
         _, base_url = resolve_endpoint(args.base_url)
@@ -635,7 +646,9 @@ def main():
         try:
             if args.suite in ("docs", "both"):
                 doc_sys = strip_frontmatter(pathlib.Path(args.skill_file).read_text(encoding="utf-8")).strip()
-                ok, err = run_docs_suite(run_models, d_scen, args.runs, out_dir, doc_sys, api_key, base_url, args)
+                ok, err = run_docs_suite(
+                    run_models, d_scen, args.runs, out_dir, doc_sys, api_key, base_url, args, lint_config=lint_config
+                )
                 total_ok += ok
                 last_err = err or last_err
             if args.suite in ("replies", "both"):
@@ -648,7 +661,9 @@ def main():
         if total_ok == 0 and last_err is not None:
             sys.exit(f"All API calls failed. Last error: {last_err}")
 
-    _, md_text = aggregate_and_report(out_dir, doc_scenarios, preferred_models=models)
+    _, md_text = aggregate_and_report(
+        out_dir, doc_scenarios, preferred_models=models, lint_config=lint_config, lint_config_label=args.lint_config
+    )
     print("\n" + md_text)
 
 

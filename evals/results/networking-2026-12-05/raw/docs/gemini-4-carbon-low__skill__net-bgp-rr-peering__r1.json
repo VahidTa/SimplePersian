@@ -1,0 +1,42 @@
+{
+  "text": "## پیکربندی iBGP روی روتر لبه\n\nپروتکل iBGP مسیرها را درون یک سامانهٔ مستقل یا AS (شبکهٔ تحت یک مدیریت واحد) ردوبدل می‌کند. بازتابندهٔ مسیر یا Route Reflector مسیرها را بدون نیاز به اتصال مستقیم همهٔ روترها پخش می‌کند. رابط Loopback یک نشانی مجازی پایدار روی روتر است. پروتکل BFD قطع ارتباط را سریع تشخیص می‌دهد. پیش از شروع، مطمئن شوید که روتر لبه (PE) به نشانی Loopback هر دو Route Reflector دسترسی مسیریابی دارد.\n\nمراحل زیر را روی روتر PE اجرا کنید:\n\n1. در بخش BGP برای شمارهٔ AS مشترک، نشانی Loopback دو Route Reflector را به عنوان همسایه تعریف کنید.\n2. رابط Loopback روتر PE را به عنوان نشانی مبدا به‌روزرسانی برای هر دو همسایه قرار دهید.\n3. ویژگی `next-hop-self` را برای هر دو همسایه فعال کنید تا روتر PE نشانی خود را جایگزین گام بعدی کند.\n4. پروتکل `BFD` را روی نشست هر دو همسایه فعال کنید.\n5. مقدار `maximum-prefix` را روی هر دو همسایه تعیین کنید تا سقف پیشوندهای دریافتی محدود شود.\n6. دستور `show bgp ipv4 unicast summary` را روی روتر PE اجرا کنید.\n7. مطمئن شوید که وضعیت هر دو نشست عدد پیشوندهای دریافتی را نشان می‌دهد.\n",
+  "prompt_tokens": 14032,
+  "completion_tokens": 331,
+  "reasoning_tokens": 0,
+  "total_tokens": 14363,
+  "cost": null,
+  "duration_ms": 6432,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "net-bgp-rr-peering",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 183,
+    "sentences": 13,
+    "mean_sentence_words": 13.3,
+    "longest_sentence_words": 19,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 0,
+    "errors_total": 0,
+    "warnings_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "text": "برای عیب‌یابی جابجایی مداوم نشانی MAC (MAC Flap) میان دو سوئیچ Leaf در معماری EVPN-VXLAN با اتصال Dual-Homed، مراحل زیر را به ترتیب بررسی کنید:\n\n۱. **بررسی صفحه کنترل BGP EVPN:** با اجرای دستور `show bgp l2vpn evpn route type 2` برای نشانی MAC موردنظر، مقدار Extended Community مربوط به MAC Mobility (شماره توالی حرکت) را بررسی کنید. افزایش پیوسته این شمارنده نشان‌دهنده تبلیغ متناوب MAC از دو VTEP مجزا و عدم همگرایی صحیح مسیرهاست.\n\n۲. **تطابق ESI و وضعیت LACP:** پیکربندی پورت‌های متصل به سرور را در هر دو Leaf کنترل کنید. مقدار `ESI` (شناسه بخش اترنت) غیرصفر باید در هر دو سوئیچ کاملاً یکسان باشد تا به عنوان یک لینک منطقی واحد شناخته شوند. همچنین در خروجی وضعیت `LACP`، یکسان بودن System ID مجازی و قرارگیری تمام اینترفیس‌ها در حالت Active/Collecting-Distributing را تأیید کنید؛ ناهماهنگی در این بخش باعث دیده شدن سرور به صورت دو میزبان مستقل می‌شود.\n\n۳. **کنترل Split-Horizon و ترافیک BUM:** از صحت تبادل مسیرهای EVPN Type 4 و انتخاب صحیح Designated Forwarder (DF) اطمینان حاصل کنید. قابلیت Split-Horizon (مبتنی بر برچسب ESI یا فیلترینگ محلی VTEP) باید فعال باشد تا فریم‌های BUM دریافتی از تونل VXLAN دوباره به سمت سرور یا Leaf همتا بازگردانده نشوند و از شکل‌گیری حلقه لایه دو و یادگیری مجدد MAC جلوگیری شود.\n",
+  "prompt_tokens": 10976,
+  "completion_tokens": 379,
+  "reasoning_tokens": 0,
+  "total_tokens": 11355,
+  "cost": null,
+  "duration_ms": 7475,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "net-evpn-mac-flap-runbook",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 208,
+    "sentences": 11,
+    "mean_sentence_words": 18.6,
+    "longest_sentence_words": 41,
+    "violations": {
+      "sentence_over_limit": 5,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 1,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 1,
+      "preferred_term": 2
+    },
+    "violations_total": 9,
+    "errors_total": 3,
+    "warnings_total": 6,
+    "violations_per_100w": 4.33
+  }
+}

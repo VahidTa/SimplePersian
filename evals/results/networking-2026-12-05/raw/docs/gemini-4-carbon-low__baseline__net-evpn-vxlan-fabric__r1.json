@@ -1,0 +1,42 @@
+{
+  "text": "در معماری Spine-Leaf، فناوری EVPN-VXLAN یک شبکهٔ مجازی (Overlay) مقیاس‌پذیر روی زیرساخت لایهٔ ۳ (Underlay) می‌سازد. در این ساختار، صفحهٔ کنترل از صفحهٔ داده کاملاً جداست: پروتکل MP-BGP EVPN در صفحهٔ کنترل، اطلاعات دسترس‌پذیری را بدون نیاز به Flood کردن ترافیک توزیع می‌کند، در حالی که صفحهٔ داده وظیفهٔ کپسوله‌سازی فریم‌های لایهٔ ۲ درون بسته‌های UDP/VXLAN و ارسال آن‌ها بین VTEPها (سوئیچ‌های Leaf) را بر عهده دارد.\n\nدر BGP EVPN، مسیرهای **Type-2** آدرس‌های MAC و جفت‌های MAC/IP میزبان‌ها را برای سوئیچینگ لایهٔ ۲، پاسخگویی ARP و مسیریابی میزبان تبلیغ می‌کنند؛ اما مسیرهای **Type-5** پیشوندهای شبکه‌های IP (Subnets) را برای مسیریابی بین‌شبکه‌ای و ارتباط با خارج از فابریک اعلام می‌نمایند. در هر Leaf، جدول `MAC-VRF` مک‌آدرس‌های هر VNI را ایزوله نگه می‌دارد و `Anycast Gateway` با اختصاص یک IP و MAC مجازی یکسان روی تمام Leafها، مسیریابی توزیع‌شدهٔ بهینه در اولین گام و جابه‌جایی بی‌وقفهٔ ماشین‌های مجازی را ممکن می‌سازد.\n",
+  "prompt_tokens": 10962,
+  "completion_tokens": 319,
+  "reasoning_tokens": 0,
+  "total_tokens": 11281,
+  "cost": null,
+  "duration_ms": 9037,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "net-evpn-vxlan-fabric",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 148,
+    "sentences": 5,
+    "mean_sentence_words": 29.6,
+    "longest_sentence_words": 42,
+    "violations": {
+      "sentence_over_limit": 3,
+      "colloquial": 0,
+      "bureaucratic_verb": 1,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 1,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 1
+    },
+    "violations_total": 6,
+    "errors_total": 3,
+    "warnings_total": 3,
+    "violations_per_100w": 4.05
+  }
+}

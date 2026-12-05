@@ -1,0 +1,42 @@
+{
+  "text": "معماری MPLS L3VPN ترافیک مشتریان را در صفحهٔ کنترل و صفحهٔ داده روی یک زیرساخت مشترک جدا می‌کند. هر مسیریاب لبهٔ ارائه‌دهنده یا PE (مسیریاب متصل به شبکهٔ مشتری) برای هر مشتری یک `VRF` (جدول مسیریابی مجازی و مستقل) می‌سازد. مسیریاب PE یک `Route Distinguisher` (شناسهٔ ۶۴ بیتی یکتاساز) را به هر پیشوند نشانی یا Prefix (بخش شبکه در نشانی IP) می‌چسباند تا نشانی‌های هم‌پوشان در BGP یکتا شوند. سپس مسیریاب‌ها با ویژگی `Route Target` (برچسب سیاست اشتراک مسیر در BGP) تعیین می‌کنند کدام مسیرها به هر `VRF` وارد یا از آن صادر شوند. در صفحهٔ داده، مسیریاب PE یک پشتهٔ دولایه از برچسب‌ها را روی بسته می‌گذارد. برچسب بیرونی که LDP یا SR-MPLS آن را می‌سازد، بسته را در هستهٔ شبکه تا PE مقصد هدایت می‌کند. مسیریاب PE مقصد با خواندن برچسب درونی سرویس VPN، بسته را به `VRF` درست تحویل می‌دهد.\n",
+  "prompt_tokens": 14041,
+  "completion_tokens": 266,
+  "reasoning_tokens": 0,
+  "total_tokens": 14307,
+  "cost": null,
+  "duration_ms": 5428,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "net-mpls-l3vpn-design",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 141,
+    "sentences": 7,
+    "mean_sentence_words": 20.1,
+    "longest_sentence_words": 28,
+    "violations": {
+      "sentence_over_limit": 1,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 1,
+    "errors_total": 0,
+    "warnings_total": 1,
+    "violations_per_100w": 0.71
+  }
+}

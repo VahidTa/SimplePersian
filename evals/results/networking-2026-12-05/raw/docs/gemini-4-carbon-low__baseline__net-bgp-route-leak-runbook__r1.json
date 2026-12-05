@@ -1,0 +1,42 @@
+{
+  "text": "**راهنمای عیب‌یابی نشت مسیر و AS-Path غیرعادی در مرز eBGP**\n\n۱. **بررسی مسیرهای ارسالی:** ابتدا با اجرای دستور `show bgp neighbors <ip> advertised-routes` پیشوندهای اعلام‌شده به همسایه را پایش کنید تا مسیرهای غیرمجاز، ترانزیت ناخواسته یا دارای AS-Path غیرطبیعی شناسایی شوند.\n\n۲. **اعتبارسنجی RPKI:** وضعیت RPKI ROA پیشوندهای مشکوک را بسنجید. مسیرهای با وضعیت `Invalid` باید بلافاصله رد شوند و برای مسیرهای `Unknown` تطابق AS مبدأ با اسناد IRR بررسی گردد.\n\n۳. **اصلاح فیلترینگ:** سیاست‌های مرزی را با اعمال `prefix-list` دقیق در جهت ورودی و خروجی (همراه با `as-path access-list` در صورت نیاز) محدود کنید تا فقط پیشوندهای مجاز تبادل شوند.\n\n۴. **اعمال تغییرات و اثر بر نشست‌ها:** تغییر سیاست‌ها به‌طور خودکار بر مسیرهای قبلی اعمال نمی‌شود، اما استفاده از بازنشانی سخت نشست‌های فعال را قطع و ترافیک را مختل می‌کند. بنابراین، با دستور `clear bgp <ip> soft` (یا کلیدواژه `in`/`out`) جدول BGP را بدون قطع نشست TCP به‌روزرسانی کرده و مجدداً خروجی را صحت‌سنجی کنید.\n",
+  "prompt_tokens": 10975,
+  "completion_tokens": 320,
+  "reasoning_tokens": 0,
+  "total_tokens": 11295,
+  "cost": null,
+  "duration_ms": 5167,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "net-bgp-route-leak-runbook",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 151,
+    "sentences": 10,
+    "mean_sentence_words": 14.7,
+    "longest_sentence_words": 26,
+    "violations": {
+      "sentence_over_limit": 4,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 3,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 7,
+    "errors_total": 3,
+    "warnings_total": 4,
+    "violations_per_100w": 4.64
+  }
+}

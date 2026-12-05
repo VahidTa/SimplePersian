@@ -1,0 +1,50 @@
+[
+  {
+    "id": "net-bgp-rr-peering",
+    "domain": "bgp",
+    "type": "procedural",
+    "prompt": "دستورالعمل پیکربندی iBGP میان روتر لبه (PE) و دو Route Reflector در یک AS مشترک را به فارسی (حدود ۱۳۰ واژه) بنویسید: استفاده از Loopback به عنوان نشانی به‌روزرسانی، فعال‌سازی `next-hop-self` و `BFD`، تنظیم `maximum-prefix`، و بررسی برقراری نشست با `show bgp ipv4 unicast summary`. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-bgp-route-leak-runbook",
+    "domain": "bgp-troubleshooting",
+    "type": "procedural",
+    "prompt": "راهنمای عیب‌یابی (Troubleshooting Runbook) برای نشت مسیر (Route Leak) یا AS-Path غیرعادی در مرز eBGP بنویسید (حدود ۱۴۵ واژه به فارسی): بررسی مسیرهای اعلام‌شده با `show bgp neighbors <ip> advertised-routes`، سنجش وضعیت RPKI ROA، اعمال `prefix-list` ورودی/خروجی، و بازنشانی نرم با `clear bgp ... soft`. در صورت تغییر سیاست، به اثر آن روی نشست‌های فعال اشاره کنید. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-mpls-l3vpn-design",
+    "domain": "mpls",
+    "type": "descriptive",
+    "prompt": "معماری جداسازی ترافیک در MPLS L3VPN را به فارسی (حدود ۱۳۰ واژه) توضیح بدهید: نقش `VRF`، `Route Distinguisher` برای یکتا کردن Prefixها، `Route Target` برای وارد/صادر کردن مسیرها بین PEها، و پشتهٔ دولایهٔ برچسب (برچسب انتقال LDP یا SR-MPLS در لایهٔ بیرون و برچسب سرویس VPN در لایهٔ درون). فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-mpls-lsp-blackhole-runbook",
+    "domain": "mpls-troubleshooting",
+    "type": "procedural",
+    "prompt": "راهنمای عملیات (Runbook) برای رفع سیاه‌چالهٔ ترافیک (Traffic Blackhole) در هستهٔ MPLS بنویسید (حدود ۱۴۵ واژه به فارسی): آزمایش مسیر LSP با `ping mpls ipv4`، بررسی جدول برچسب `show mpls forwarding-table` (LFIB)، بررسی ناهماهنگی MTU روی لینک‌های میانی به دلیل سربار برچسب‌های MPLS، و بررسی همگام‌سازی LDP با OSPF یا IS-IS. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-evpn-vxlan-fabric",
+    "domain": "evpn",
+    "type": "descriptive",
+    "prompt": "نحوهٔ کار EVPN-VXLAN در فابریک Spine-Leaf را به فارسی (حدود ۱۳۰ واژه) توضیح بدهید: جدایی صفحهٔ کنترل (BGP EVPN) از صفحهٔ داده (کپسوله‌سازی VXLAN بین VTEPها)، تفاوت مسیرهای Type-2 (MAC/IP) و Type-5 (IP Prefix)، و نقش `MAC-VRF` و `Anycast Gateway` توزیع‌شده در روترهای Leaf. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-evpn-mac-flap-runbook",
+    "domain": "evpn-troubleshooting",
+    "type": "procedural",
+    "prompt": "راهنمای عیب‌یابی جابجایی مداوم نشانی MAC (MAC Flap) میان دو Leafِ متصل‌به‌هم (Dual-Homed VTEP) در EVPN-VXLAN بنویسید (حدود ۱۴۵ واژه به فارسی): بررسی شماره توالی حرکت در `show bgp l2vpn evpn route type 2`، یکسان بودن `ESI` و وضعیت `LACP` روی لینک‌های سرور، و بررسی فعال بودن Split-Horizon برای جلوگیری از حلقهٔ ترافیک BUM. فقط متن نهایی را برگردانید."
+  },
+  {
+    "id": "net-oncall-bgp-flap-reply",
+    "domain": "oncall-troubleshooting",
+    "type": "reply",
+    "prompt": "بلافاصله پس از فعال کردن BFD با تایمرهای تهاجمی روی یک لینک 10G که حدود ۱ درصد افت بسته (packet loss) دارد، نشست eBGP ما مدام با خطای `Hold Timer Expired` یا `BFD Session Down` قطع می‌شود. چرا این اتفاق می‌افتد و در شیفت آنکال اول چه تغییری بدهیم؟"
+  },
+  {
+    "id": "net-oncall-evpn-silent-host-reply",
+    "domain": "oncall-troubleshooting",
+    "type": "reply",
+    "prompt": "یک ماشین مجازی تازه روی سرور متصل به Leaf در فابریک EVPN-VXLAN بالا آمده، اما تا زمانی که خودش یک بستهٔ ARP نفرستد هیچ ترافیکی از بقیهٔ شبکه دریافت نمی‌کند. این رفتار طبیعی است یا خطا؟ چطور باید برطرف یا بررسی‌اش کرد؟"
+  }
+]

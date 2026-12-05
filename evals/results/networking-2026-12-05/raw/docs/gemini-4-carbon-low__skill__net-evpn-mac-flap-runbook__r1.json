@@ -1,0 +1,42 @@
+{
+  "text": "## عیب‌یابی جابجایی نشانی MAC در EVPN-VXLAN\n\nجابجایی نشانی MAC یا MAC Flap، تغییر مداوم درگاهِ یک نشانی سخت‌افزاری است. این رخداد بین دو سوییچ Leaf با اتصال دوگانه (Dual-Homed VTEP) زمانی روی می‌دهد که پیکربندی همگام نباشد. ترافیک BUM، ترافیک فراگیر و چندپخشی و ناشناخته است. سازوکار Split-Horizon از برگشت بسته به فرستنده جلوگیری می‌کند. پیش از شروع، به خط فرمان هر دو سوییچ Leaf دسترسی بگیرید و نشانی MAC مشکل‌دار را یادداشت کنید. برای رفع این خطا، گام‌های زیر را اجرا کنید:\n\n1. دستور `show bgp l2vpn evpn route type 2` را روی هر دو سوییچ Leaf اجرا کنید.\n2. اگر شمارهٔ توالی حرکت در خروجی بالا می‌رود، گام سوم را اجرا کنید.\n3. مطمئن شوید که مقدار `ESI` روی درگاه‌های متصل به سرور در هر دو سوییچ Leaf یکسان است.\n4. وضعیت `LACP` را روی درگاه‌های متصل به سرور در هر دو سوییچ Leaf بررسی کنید.\n5. مطمئن شوید که سازوکار Split-Horizon روی هر دو سوییچ Leaf فعال است تا حلقهٔ ترافیک BUM رخ ندهد.\n",
+  "prompt_tokens": 14051,
+  "completion_tokens": 310,
+  "reasoning_tokens": 0,
+  "total_tokens": 14361,
+  "cost": null,
+  "duration_ms": 5666,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "net-evpn-mac-flap-runbook",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 155,
+    "sentences": 11,
+    "mean_sentence_words": 13.6,
+    "longest_sentence_words": 19,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 0,
+    "errors_total": 0,
+    "warnings_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

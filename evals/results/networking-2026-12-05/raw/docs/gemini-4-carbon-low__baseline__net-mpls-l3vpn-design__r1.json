@@ -1,0 +1,42 @@
+{
+  "text": "در معماری MPLS L3VPN، جداسازی ترافیک مشتریان بر بستر مشترک در دو سطح کنترلی و داده‌ای انجام می‌شود. در لبهٔ شبکه (روترهای PE)، هر مشتری به یک نمونهٔ مسیریابی مجازی مستقل به نام `VRF` اختصاص می‌یابد تا جداول مسیریابی کاملاً ایزوله بمانند. برای انتقال مسیرها از طریق MP-BGP و رفع تداخل آدرس‌های هم‌پوشان، شناسهٔ ۶۴ بیتی `Route Distinguisher` به ابتدای هر Prefix افزوده می‌شود تا یک مسیر یکتای VPNv4 ایجاد گردد. سپس ویژگی `Route Target` (به‌عنوان BGP Extended Community) سیاست توزیع را تعیین می‌کند و مشخص می‌سازد کدام مسیرها بین VRFهای مختلف در PEها صادر (Export) و وارد (Import) شوند. در صفحهٔ داده نیز از پشتهٔ دولایهٔ برچسب استفاده می‌شود: برچسب بیرونی (توزیع‌شده با LDP یا SR-MPLS) بسته را میان روترهای هسته تا PE مقصد هدایت می‌کند و برچسب درونی (برچسب سرویس VPN) در PE مقصد مشخص می‌کند ترافیک به کدام VRF تحویل داده شود.\n",
+  "prompt_tokens": 10967,
+  "completion_tokens": 265,
+  "reasoning_tokens": 0,
+  "total_tokens": 11232,
+  "cost": null,
+  "duration_ms": 5511,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "baseline",
+  "scenario": "net-mpls-l3vpn-design",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 143,
+    "sentences": 6,
+    "mean_sentence_words": 23.8,
+    "longest_sentence_words": 35,
+    "violations": {
+      "sentence_over_limit": 3,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 3,
+    "errors_total": 0,
+    "warnings_total": 3,
+    "violations_per_100w": 2.1
+  }
+}

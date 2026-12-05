@@ -1,0 +1,42 @@
+{
+  "text": "معماری EVPN-VXLAN در فابریک Spine-Leaf (هم‌بندی دو لایهٔ مرکز داده) شبکهٔ مجازی لایهٔ ۲ و ۳ را روی بستر IP می‌سازد. این معماری صفحهٔ کنترل (بخش تصمیم‌گیری مسیریابی) را از صفحهٔ داده (بخش ارسال بسته‌ها) جدا می‌کند. در صفحهٔ کنترل، پروتکل BGP EVPN نشانی‌های میزبان‌ها را میان روترهای Leaf ردوبدل می‌کند. در صفحهٔ داده، روترهای Leaf به عنوان VTEP (نقطهٔ پایانی تونل VXLAN) فریم‌های اترنت را درون بسته‌های UDP کپسوله می‌کنند و از طریق روترهای Spine می‌فرستند.\n\nهر روتر Leaf جدول `MAC-VRF` (جدول مجازی نشانی‌های MAC برای یک بخش شبکه) را نگه می‌دارد. روترها مسیرهای Type-2 را برای نشانی MAC و IP میزبان‌ها تبلیغ می‌کنند، اما مسیرهای Type-5 را برای پیشوندهای شبکهٔ IP می‌فرستند. همچنین همهٔ روترهای Leaf درگاه پیش‌فرض یکسانی به نام `Anycast Gateway` (نشانی IP و MAC مشترک روی همهٔ روترهای Leaf) دارند. در نتیجه، هر میزبان بسته‌های خروجی را در نخستین گام مسیریابی می‌کند و ماشین‌های مجازی بدون قطع ارتباط جابه‌جا می‌شوند.\n",
+  "prompt_tokens": 14043,
+  "completion_tokens": 302,
+  "reasoning_tokens": 0,
+  "total_tokens": 14345,
+  "cost": null,
+  "duration_ms": 5540,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "net-evpn-vxlan-fabric",
+  "run": 1,
+  "type": "descriptive",
+  "lint": {
+    "type": "descriptive",
+    "words": 154,
+    "sentences": 8,
+    "mean_sentence_words": 19.2,
+    "longest_sentence_words": 26,
+    "violations": {
+      "sentence_over_limit": 1,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 1,
+    "errors_total": 0,
+    "warnings_total": 1,
+    "violations_per_100w": 0.65
+  }
+}

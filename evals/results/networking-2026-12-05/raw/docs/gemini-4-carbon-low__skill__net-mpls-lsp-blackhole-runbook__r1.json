@@ -1,0 +1,42 @@
+{
+  "text": "## رفع سیاه‌چالهٔ ترافیک در هستهٔ MPLS\n\nسیاه‌چالهٔ ترافیک حالتی است که روتر بسته‌ها را بی‌صدا حذف می‌کند. مسیر برچسب‌گذاری‌شده (LSP) مسیر بسته‌ها در شبکهٔ MPLS است. جدول ارسال برچسب (LFIB) برچسب خروجی هر بسته را تعیین می‌کند. بیشینهٔ اندازهٔ انتقال (MTU) بزرگ‌ترین اندازهٔ مجاز بسته است و هر برچسب ۴ بایت سربار به آن می‌افزاید. همگام‌سازی LDP از ارسال ترافیک پیش از آماده شدن برچسب‌ها جلوگیری می‌کند. برای رفع این خطا گام‌های زیر را اجرا کنید:\n\n1. دستور `ping mpls ipv4` را روی روتر ورودی برای پیشوند مقصد اجرا کنید.\n2. اگر مسیر قطع بود، دستور `show mpls forwarding-table` را روی روترهای مسیر اجرا کنید.\n3. مطمئن شوید که جدول LFIB برای آن پیشوند برچسب خروجی معتبر دارد.\n4. مقدار MTU را روی رابط‌های میانی مسیر بررسی کنید.\n5. اگر مقدار MTU برای سربار برچسب‌ها کم بود، آن را روی دو سر پیوند افزایش دهید.\n6. پیکربندی همگام‌سازی LDP با OSPF یا IS-IS را روی روترهای مسیر بررسی کنید.\n",
+  "prompt_tokens": 14053,
+  "completion_tokens": 299,
+  "reasoning_tokens": 0,
+  "total_tokens": 14352,
+  "cost": null,
+  "duration_ms": 7749,
+  "suite": "docs",
+  "model": "gemini-4-carbon-low",
+  "condition": "skill",
+  "scenario": "net-mpls-lsp-blackhole-runbook",
+  "run": 1,
+  "type": "procedural",
+  "lint": {
+    "type": "procedural",
+    "words": 149,
+    "sentences": 12,
+    "mean_sentence_words": 11.9,
+    "longest_sentence_words": 18,
+    "violations": {
+      "sentence_over_limit": 0,
+      "colloquial": 0,
+      "bureaucratic_verb": 0,
+      "banned_modal": 0,
+      "hedging": 0,
+      "finglish_verb": 0,
+      "semicolon": 0,
+      "em_dash": 0,
+      "bad_abbrev": 0,
+      "orthography": 0,
+      "slop_word": 0,
+      "trailing_condition": 0,
+      "synonym_rotation": 0,
+      "preferred_term": 0
+    },
+    "violations_total": 0,
+    "errors_total": 0,
+    "warnings_total": 0,
+    "violations_per_100w": 0.0
+  }
+}

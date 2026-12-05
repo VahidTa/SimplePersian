@@ -255,6 +255,49 @@ class TestRunApiBench(unittest.TestCase):
         domains = {s["domain"] for s in docs + replies}
         self.assertEqual(len(domains), 8)
 
+    def test_aggregate_and_report_honors_lint_config(self):
+        net_cfg = rab.sp_lint.load_config(ROOT / "examples" / "dictionaries" / "networking.simple-persian.json")
+        net_scen = json.loads((HERE / "scenarios_networking.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d)
+            (out / "raw" / "docs").mkdir(parents=True)
+            (out / "raw" / "docs" / "m__baseline__net-evpn-vxlan-fabric__r1.json").write_text(
+                json.dumps(
+                    {
+                        "model": "m",
+                        "condition": "baseline",
+                        "scenario": "net-evpn-vxlan-fabric",
+                        "type": "descriptive",
+                        "text": "این ابزار ممکن است پکت‌ها را به صورت یکپارچه جابجا کند.",
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            (out / "raw" / "docs" / "m__skill__net-evpn-vxlan-fabric__r1.json").write_text(
+                json.dumps(
+                    {
+                        "model": "m",
+                        "condition": "skill",
+                        "scenario": "net-evpn-vxlan-fabric",
+                        "type": "descriptive",
+                        "text": "این تغییر ممکن است نشست EVPN و Anycast Gateway را چند ثانیه قطع کند.",
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            summary, md = rab.aggregate_and_report(
+                out,
+                net_scen,
+                preferred_models=["m"],
+                lint_config=net_cfg,
+                lint_config_label="examples/dictionaries/networking.simple-persian.json",
+            )
+            self.assertEqual(summary["docs"]["models"][0]["skill_viol_per_100w"], 0.0)
+            self.assertEqual(summary["docs"]["categories"]["baseline"]["preferred_term"], 1)
+            self.assertIn("examples/dictionaries/networking.simple-persian.json", md)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
