@@ -30,6 +30,8 @@ Codex applies its own cap to hook context. The `additionalContextLimit: 0` setti
 
 If the hook cannot read the prompt file, it tries the next location. If every location fails, it prints a short fallback rule set and exits 0. The session still starts.
 
+To reduce session-start token overhead (about 85% smaller payload), set `SIMPLE_PERSIAN_COMPACT=1`. The hook then injects only the concise English rule summary and points the agent to `skills/simple-persian/SKILL.md` for full document authoring or strict mode.
+
 ## Where each harness loads the hook
 
 - Claude Code: the `hooks` field in `.claude-plugin/plugin.json`.

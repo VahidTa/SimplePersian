@@ -9,6 +9,8 @@ const {
   FALLBACK_CONTEXT,
   MAX_CHARS,
   buildContext,
+  compactBlock,
+  isCompactEnv,
   promptCandidates,
   readFirstFile,
   ruleBlock,
@@ -127,4 +129,26 @@ test('main() exits 0 with the fallback when no candidate exists', () => {
   });
   assert.equal(r.status, 0);
   assert.equal(r.stdout, FALLBACK_CONTEXT);
+});
+
+test('compactBlock and buildContext({ compact: true }) shrink payload significantly', () => {
+  const raw = fs.readFileSync(REPO_PROMPT, 'utf8');
+  const fullOut = buildContext(raw);
+  const compactOut = buildContext(raw, { compact: true });
+  assert.ok(compactBlock(raw).includes('Replies:'));
+  assert.ok(compactOut.includes('Documents:'));
+  assert.ok(compactOut.length < 1200, `${compactOut.length} >= 1200`);
+  assert.ok(compactOut.length < fullOut.length / 3);
+  assert.ok(isCompactEnv({ SIMPLE_PERSIAN_COMPACT: '1' }));
+  assert.ok(!isCompactEnv({ SIMPLE_PERSIAN_COMPACT: '0' }));
+});
+
+test('main() honors SIMPLE_PERSIAN_COMPACT=1', () => {
+  const fullRun = runHook({});
+  const compactRun = runHook({ SIMPLE_PERSIAN_COMPACT: '1' });
+  assert.equal(fullRun.status, 0);
+  assert.equal(compactRun.status, 0);
+  assert.ok(compactRun.stdout.includes('Replies:'));
+  assert.ok(compactRun.stdout.length < 1200);
+  assert.ok(compactRun.stdout.length < fullRun.stdout.length / 3);
 });

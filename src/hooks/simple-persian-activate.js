@@ -60,11 +60,41 @@ function ruleBlock(content) {
   return second === -1 ? rest : rest.slice(0, second);
 }
 
-function buildContext(promptText) {
+function compactBlock(content) {
+  const m = content.match(/^##\s+Word-budget[^\r\n]*\r?\n([\s\S]*)$/m);
+  if (!m) {
+    return '';
+  }
+  const lines = [];
+  for (const line of m[1].split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('>')) {
+      lines.push(trimmed.replace(/^>\s?/, ''));
+    } else if (lines.length > 0 && trimmed === '') {
+      break;
+    }
+  }
+  return lines.join('\n').trim();
+}
+
+function isCompactEnv(env = process.env) {
+  const raw = String(env.SIMPLE_PERSIAN_COMPACT || '').trim().toLowerCase();
+  return raw === '1' || raw === 'true' || raw === 'yes';
+}
+
+function buildContext(promptText, options = {}) {
   if (!promptText) {
     return FALLBACK_CONTEXT;
   }
-  const out = HEADER + ruleBlock(stripFrontmatter(promptText)).trim();
+  const stripped = stripFrontmatter(promptText);
+  let body = '';
+  if (options.compact) {
+    body = compactBlock(stripped);
+  }
+  if (!body) {
+    body = ruleBlock(stripped).trim();
+  }
+  const out = HEADER + body;
   if (out.length > MAX_CHARS) {
     process.stderr.write(`simple-persian hook: payload is ${out.length} characters, over the ${MAX_CHARS} cap; sending the fallback ruleset\n`);
     return FALLBACK_CONTEXT;
@@ -74,7 +104,8 @@ function buildContext(promptText) {
 
 function main() {
   const pluginRoot = process.env.PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT;
-  process.stdout.write(buildContext(readFirstFile(promptCandidates(pluginRoot, __dirname))));
+  const promptText = readFirstFile(promptCandidates(pluginRoot, __dirname));
+  process.stdout.write(buildContext(promptText, { compact: isCompactEnv(process.env) }));
 }
 
 if (require.main === module) {
@@ -85,6 +116,8 @@ module.exports = {
   FALLBACK_CONTEXT,
   MAX_CHARS,
   buildContext,
+  compactBlock,
+  isCompactEnv,
   promptCandidates,
   readFirstFile,
   ruleBlock,
