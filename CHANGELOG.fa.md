@@ -2,6 +2,16 @@
 
 [English Changelog (CHANGELOG.md)](CHANGELOG.md)
 
+## 1.3.0، 2026-12-06
+
+- اسکریپت `evals/sp_lint.py` با تابع `_strip_html` تگ‌ها، بلوک‌های کد و سبک HTML را با حفظ شمارهٔ خط حذف می‌کند.
+- اسکریپت `evals/sp_lint.py` بررسی نیم‌فاصله و هٔ اضافه (`BROKEN_BE_ADV`، `BROKEN_JABEJAYI`، `BROKEN_HE_YE`) را افزود و بنچمارک‌ها دوباره نمره‌دهی شدند.
+- ما ۱۶ خروجی ارزیابی پاکنویس و سند `PAKNEVIS.md` را در `evals/results/networking-2026-12-05/paknevis/` بایگانی کردیم.
+- اسکریپت `evals/blind_eval.py` پنج معیار `clarity`، `naturalness`، `accuracy`، `completeness` و `readability` را اندازه‌گیری می‌کند.
+- ما نتیجه‌های بنچمارک شبکه را به `README.md`، `README.fa.md` و `evals/check_numbers.py` افزودیم.
+- ما `CHANGELOG.fa.md` را با بررسی خودکار در CI افزودیم و `CHANGELOG.md` و `README.md` را با ASD-STE100 بازنویسی کردیم.
+- فایل‌های `SKILL.md`، `prompts/system-prompt.md` و `output-styles/simple-persian.md` تورفتگی کد، ترتیب گام‌ها، آیکون‌های HTML و اصطلاح‌های جاافتاده را حفظ می‌کنند.
+
 ## 1.2.0، 2026-12-05
 
 - اسکریپت `evals/blind_eval.py` ویژگی `info_loss` و فهرست جفت‌های دارای افت اطلاعات در مهارت را افزود.

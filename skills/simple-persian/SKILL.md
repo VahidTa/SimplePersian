@@ -17,7 +17,7 @@ description: |
 license: Apache-2.0
 compatibility: claude-code cursor codex gemini-cli opencode
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   inspired_by: ASD-STE100 Issue 9 & AminBlg/SimpleEnglish
 ---
 

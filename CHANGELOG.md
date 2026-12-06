@@ -2,6 +2,16 @@
 
 [نسخهٔ فارسی (CHANGELOG.fa.md)](CHANGELOG.fa.md)
 
+## 1.3.0, 2026-12-06
+
+- Added line-preserving HTML stripping (`_strip_html`) and HTML fixture tests to `evals/sp_lint.py`.
+- Added ZWNJ and ezafe orthography checks (`BROKEN_BE_ADV`, `BROKEN_JABEJAYI`, `BROKEN_HE_YE`) to `evals/sp_lint.py` and re-scored all three benchmarks.
+- Archived 16 Paknevis networking outputs and `PAKNEVIS.md` under `evals/results/networking-2026-12-05/paknevis/`.
+- Expanded `evals/blind_eval.py` to five criteria (`clarity`, `naturalness`, `accuracy`, `completeness`, `readability`) and added human-evaluation tests.
+- Moved networking benchmark results into `README.md`, `README.fa.md`, and `evals/check_numbers.py`.
+- Added `CHANGELOG.fa.md` with strict-gate CI enforcement and rewrote `CHANGELOG.md` and `README.md` to follow ASD-STE100 rules.
+- Refined `SKILL.md`, `prompts/system-prompt.md`, and `output-styles/simple-persian.md` to protect code indentation, step order, HTML UI icons, natural terms, and audience-fit definitions.
+
 ## 1.2.0, 2026-12-05
 
 - Added `info_loss` tracking and `skill_only_loss_pairs` reporting in `evals/blind_eval.py` and `evals/test_blind_eval.py`.
